@@ -1,12 +1,15 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
-// Собирает уровень из примитивов в момент запуска. Сцена содержит только этот объект.
+// Собирает уровень из моделей и примитивов в момент запуска.
+// Сцена содержит только этот объект.
 public class Bootstrap : MonoBehaviour
 {
     public int scene; // 0 — меню, 1 — Level_01, 2 — Level_02
 
     static Canvas canvas;
+    static Dictionary<string, Material> materials = new Dictionary<string, Material>();
 
     void Awake()
     {
@@ -38,7 +41,7 @@ public class Bootstrap : MonoBehaviour
         var cam = go.AddComponent<Camera>();
         cam.clearFlags = CameraClearFlags.SolidColor;
         cam.backgroundColor = new Color(0.53f, 0.72f, 0.92f);
-        cam.farClipPlane = 300f;
+        cam.farClipPlane = 400f;
         go.AddComponent<AudioListener>();
         go.transform.position = at;
         go.transform.rotation = Quaternion.Euler(15f, 0f, 0f);
@@ -51,16 +54,30 @@ public class Bootstrap : MonoBehaviour
         var light = go.AddComponent<Light>();
         light.type = LightType.Directional;
         light.intensity = 1.2f;
+        light.shadows = LightShadows.Soft;
         go.transform.rotation = Quaternion.Euler(50f, -35f, 0f);
     }
 
-    // Материал под текущий рендер-пайплайн: URP, если он включён, иначе обычный.
     static Material Mat(Color color)
     {
         var shader = Shader.Find("Universal Render Pipeline/Lit");
         if (shader == null) shader = Shader.Find("Standard");
         var mat = new Material(shader);
         mat.color = color;
+        return mat;
+    }
+
+    // Материал с текстурой набора Kenney. Один на весь набор.
+    static Material PackMat(string texture)
+    {
+        if (materials.ContainsKey(texture)) return materials[texture];
+
+        var shader = Shader.Find("Universal Render Pipeline/Lit");
+        if (shader == null) shader = Shader.Find("Standard");
+        var mat = new Material(shader);
+        var tex = Resources.Load<Texture2D>("Textures/" + texture);
+        if (tex != null) mat.mainTexture = tex;
+        materials[texture] = mat;
         return mat;
     }
 
@@ -94,6 +111,44 @@ public class Bootstrap : MonoBehaviour
         return go;
     }
 
+    // Ставит модель низом на точку at. Возвращает объект.
+    static GameObject ModelObj(string path, Vector3 at, float scale, float rotY, string texture)
+    {
+        var prefab = Resources.Load<GameObject>("Models/" + path);
+        if (prefab == null)
+        {
+            Debug.LogWarning("Нет модели: " + path);
+            return null;
+        }
+
+        var go = Instantiate(prefab, at, Quaternion.Euler(0f, rotY, 0f));
+        go.name = System.IO.Path.GetFileName(path);
+        go.transform.localScale = Vector3.one * scale;
+
+        var mat = PackMat(texture);
+        foreach (var r in go.GetComponentsInChildren<Renderer>()) r.sharedMaterial = mat;
+
+        var mesh = go.GetComponentInChildren<Renderer>();
+        if (mesh != null) go.transform.position += Vector3.up * (at.y - mesh.bounds.min.y);
+        return go;
+    }
+
+    // То же самое, но возвращает высоту верхней точки — удобно ставить башню друг на друга.
+    static float Model(string path, Vector3 at, float scale, float rotY, string texture)
+    {
+        var go = ModelObj(path, at, scale, rotY, texture);
+        if (go == null) return at.y;
+        var mesh = go.GetComponentInChildren<Renderer>();
+        return mesh != null ? mesh.bounds.max.y : at.y;
+    }
+
+    static void AddBox(GameObject go, Vector3 center, Vector3 size)
+    {
+        var box = go.AddComponent<BoxCollider>();
+        box.center = center;
+        box.size = size;
+    }
+
     static GameObject MakePlayer(Vector3 at)
     {
         var go = new GameObject("Player");
@@ -104,17 +159,42 @@ public class Bootstrap : MonoBehaviour
         cc.radius = 0.3f;
         cc.center = new Vector3(0f, 0.85f, 0f);
 
-        var body = Ball("Body", Vector3.zero, 0.45f, new Color(0.85f, 0.45f, 0.25f));
-        Destroy(body.GetComponent<Collider>());
-        body.transform.SetParent(go.transform, false);
-        body.transform.localPosition = new Vector3(0f, 0.75f, 0f);
-
-        var head = Ball("Head", Vector3.zero, 0.3f, new Color(0.95f, 0.82f, 0.66f));
-        Destroy(head.GetComponent<Collider>());
-        head.transform.SetParent(go.transform, false);
-        head.transform.localPosition = new Vector3(0f, 1.45f, 0f);
+        var boy = Resources.Load<GameObject>("Models/chars/boy");
+        if (boy != null)
+        {
+            var model = Instantiate(boy, at, Quaternion.identity);
+            model.name = "Boy";
+            model.transform.localScale = Vector3.one * 1.7f;
+            foreach (var r in model.GetComponentsInChildren<Renderer>()) r.sharedMaterial = PackMat("char_boy");
+            var mesh = model.GetComponentInChildren<Renderer>();
+            if (mesh != null) model.transform.position += Vector3.up * (at.y - mesh.bounds.min.y);
+            model.transform.SetParent(go.transform, true);
+        }
 
         go.AddComponent<Player>();
+        return go;
+    }
+
+    static GameObject MakeNpc(string modelName, string texture, Vector3 at, float height)
+    {
+        var go = new GameObject(System.IO.Path.GetFileName(modelName));
+        go.transform.position = at;
+
+        var prefab = Resources.Load<GameObject>("Models/" + modelName);
+        if (prefab != null)
+        {
+            var model = Instantiate(prefab, at, Quaternion.identity);
+            model.transform.localScale = Vector3.one * height;
+            foreach (var r in model.GetComponentsInChildren<Renderer>()) r.sharedMaterial = PackMat(texture);
+            var mesh = model.GetComponentInChildren<Renderer>();
+            if (mesh != null) model.transform.position += Vector3.up * (at.y - mesh.bounds.min.y);
+            model.transform.SetParent(go.transform, true);
+        }
+
+        var capsule = go.AddComponent<CapsuleCollider>();
+        capsule.height = height;
+        capsule.radius = 0.4f;
+        capsule.center = new Vector3(0f, height * 0.5f, 0f);
         return go;
     }
 
@@ -124,7 +204,9 @@ public class Bootstrap : MonoBehaviour
     {
         MakeCamera(new Vector3(0f, 2f, -6f));
         MakeSun();
-        Box("Ground", new Vector3(0f, -0.5f, 6f), new Vector3(40f, 1f, 40f), new Color(0.35f, 0.55f, 0.3f));
+        Box("Ground", new Vector3(0f, -0.5f, 6f), new Vector3(60f, 1f, 60f), new Color(0.35f, 0.55f, 0.3f));
+        Model("town/tree-high", new Vector3(-6f, 0f, 4f), 3f, 20f, "town_colormap");
+        Model("town/tree", new Vector3(7f, 0f, 2f), 2.5f, 0f, "town_colormap");
 
         var title = Label("Title", "КНИГА ПУТИ", 60, TextAnchor.UpperCenter);
         title.rectTransform.anchoredPosition = new Vector2(0f, -80f);
@@ -141,63 +223,90 @@ public class Bootstrap : MonoBehaviour
     {
         MakeSun();
 
-        // земля и дорожка
-        Box("Ground", new Vector3(0f, -0.5f, 0f), new Vector3(90f, 1f, 90f), new Color(0.34f, 0.55f, 0.3f));
-        Box("Road", new Vector3(4f, 0.02f, 12f), new Vector3(6f, 0.04f, 36f), new Color(0.55f, 0.45f, 0.32f));
+        Box("Ground", new Vector3(0f, -0.5f, 10f), new Vector3(140f, 1f, 140f), new Color(0.34f, 0.55f, 0.3f));
+        Box("Road", new Vector3(4f, 0.03f, 12f), new Vector3(6f, 0.06f, 40f), new Color(0.55f, 0.45f, 0.32f));
 
-        // деревня: несколько домов
-        Color wall = new Color(0.82f, 0.75f, 0.62f);
-        Color roof = new Color(0.55f, 0.25f, 0.2f);
-        BuildHouse(new Vector3(-8f, 0f, 16f), wall, roof);
-        BuildHouse(new Vector3(-14f, 0f, 8f), wall, roof);
-        BuildHouse(new Vector3(-6f, 0f, 2f), wall, roof);
-        BuildHouse(new Vector3(-16f, 0f, -6f), wall, roof);
+        // деревня
+        MakeHouse(new Vector3(-9f, 0f, 17f), "door");
+        MakeHouse(new Vector3(-18f, 0f, 8f), "window");
+        MakeHouse(new Vector3(-8f, 0f, 1f), "door");
+        MakeHouse(new Vector3(-20f, 0f, -6f), "window");
 
         // старая башня
-        Cyl("Tower", new Vector3(22f, 7f, 12f), 4f, 14f, new Color(0.62f, 0.6f, 0.58f));
-        Cyl("TowerTop", new Vector3(22f, 14.5f, 12f), 4.6f, 1f, new Color(0.45f, 0.44f, 0.42f));
+        MakeTower(new Vector3(24f, 0f, 12f));
 
-        // арка перехода
+        // арка перехода на второй уровень
         Box("ArchLeft", new Vector3(30f, 2.5f, 12f), new Vector3(1.2f, 5f, 1.2f), new Color(0.7f, 0.68f, 0.65f));
-        Box("ArchRight", new Vector3(34f, 2.5f, 12f), new Vector3(1.2f, 5f, 1.2f), new Color(0.7f, 0.68f, 0.65f));
-        Box("ArchTop", new Vector3(32f, 5.4f, 12f), new Vector3(6f, 0.8f, 1.2f), new Color(0.7f, 0.68f, 0.65f));
+        Box("ArchRight", new Vector3(35f, 2.5f, 12f), new Vector3(1.2f, 5f, 1.2f), new Color(0.7f, 0.68f, 0.65f));
+        Box("ArchTop", new Vector3(32.5f, 5.4f, 12f), new Vector3(6f, 0.8f, 1.2f), new Color(0.7f, 0.68f, 0.65f));
 
         // забор вдоль дороги
-        Box("Fence", new Vector3(7.5f, 0.7f, 18f), new Vector3(0.3f, 1.4f, 20f), new Color(0.5f, 0.35f, 0.22f));
+        for (float z = -2f; z <= 26f; z += 3f) Model("town/fence", new Vector3(9f, 0f, z), 3f, 0f, "town_colormap");
+
+        // деревья по краям
+        Model("town/tree-high", new Vector3(-26f, 0f, 20f), 3f, 0f, "town_colormap");
+        Model("town/tree", new Vector3(-26f, 0f, 4f), 3f, 45f, "town_colormap");
+        Model("town/tree", new Vector3(12f, 0f, -6f), 2.6f, 10f, "town_colormap");
+        Model("town/rock-large", new Vector3(14f, 0f, 22f), 2f, 30f, "town_colormap");
 
         // калитка: закрыта, пока садовник не получит фонарь
-        Box("GatePostLeft", new Vector3(1f, 1.6f, 8f), new Vector3(0.4f, 3.2f, 0.4f), new Color(0.45f, 0.32f, 0.2f));
-        Box("GatePostRight", new Vector3(7f, 1.6f, 8f), new Vector3(0.4f, 3.2f, 0.4f), new Color(0.45f, 0.32f, 0.2f));
-        var gate = Box("Gate", new Vector3(4f, 1.4f, 8f), new Vector3(6f, 2.8f, 0.3f), new Color(0.42f, 0.3f, 0.18f));
-        gate.AddComponent<Gate>();
+        var gate = ModelObj("town/fence-gate", new Vector3(4f, 0f, 8f), 6f, 90f, "town_colormap");
+        if (gate != null)
+        {
+            AddBox(gate, new Vector3(0f, 0.19f, 0f), new Vector3(0.2f, 0.38f, 1f));
+            gate.AddComponent<Gate>();
+        }
+        Model("town/pillar-wood", new Vector3(1f, 0f, 8f), 3.2f, 0f, "town_colormap");
+        Model("town/pillar-wood", new Vector3(7f, 0f, 8f), 3.2f, 0f, "town_colormap");
 
         // садовник у дороги
-        var gardener = GameObject.CreatePrimitive(PrimitiveType.Capsule);
-        gardener.name = "Gardener";
-        gardener.transform.position = new Vector3(1.6f, 1f, 15f);
-        gardener.GetComponent<Renderer>().sharedMaterial = Mat(new Color(0.35f, 0.5f, 0.28f));
-        var gardenerHead = Ball("Head", Vector3.zero, 0.28f, new Color(0.95f, 0.82f, 0.66f));
-        Destroy(gardenerHead.GetComponent<Collider>());
-        gardenerHead.transform.SetParent(gardener.transform, false);
-        gardenerHead.transform.localPosition = new Vector3(0f, 0.55f, 0f);
+        var gardener = MakeNpc("chars/gardener", "char_gardener", new Vector3(1.6f, 0f, 15f), 1.7f);
         gardener.AddComponent<Gardener>();
 
         // фонарь лежит у домов
-        var lantern = Cyl("Lantern", new Vector3(-2f, 0.35f, 19f), 0.25f, 0.7f, new Color(0.9f, 0.75f, 0.3f));
-        lantern.AddComponent<Lantern>();
+        var lanternGo = ModelObj("town/lantern", new Vector3(-2f, 0f, 19f), 1.4f, 0f, "town_colormap");
+        if (lanternGo != null)
+        {
+            AddBox(lanternGo, new Vector3(0f, 0.5f, 0f), new Vector3(0.6f, 1f, 0.6f));
+            lanternGo.AddComponent<Lantern>();
+        }
 
         Dialogue.Ensure();
 
         MakePlayer(new Vector3(0f, 0.3f, 24f));
         MakeCamera(new Vector3(0f, 3f, 28f));
-
         gameObject.AddComponent<Hud>();
     }
 
-    void BuildHouse(Vector3 at, Color wall, Color roof)
+    // Дом из четырёх стеновых панелей и плоской крыши.
+    void MakeHouse(Vector3 at, string front)
     {
-        Box("House", at + new Vector3(0f, 1.6f, 0f), new Vector3(5f, 3.2f, 5f), wall);
-        Box("Roof", at + new Vector3(0f, 3.6f, 0f), new Vector3(5.6f, 1.2f, 5.6f), roof);
+        const float size = 4f;
+        float half = size * 0.5f;
+
+        var root = new GameObject("House");
+        root.transform.position = at;
+        AddBox(root, new Vector3(0f, size * 0.5f, 0f), new Vector3(size, size, size));
+
+        string frontPiece = front == "door" ? "town/wall-door" : "town/wall-window-shutters";
+        Model(frontPiece, at + new Vector3(0f, 0f, half), size, 0f, "town_colormap");
+        Model("town/wall", at + new Vector3(0f, 0f, -half), size, 180f, "town_colormap");
+        Model("town/wall", at + new Vector3(-half, 0f, 0f), size, 90f, "town_colormap");
+        Model("town/wall-window-shutters", at + new Vector3(half, 0f, 0f), size, -90f, "town_colormap");
+        Model("town/roof-flat", at + new Vector3(0f, size, 0f), size, 0f, "town_colormap");
+    }
+
+    void MakeTower(Vector3 at)
+    {
+        float y = Model("castle/tower-square-base", at, 5f, 0f, "castle_colormap");
+        y = Model("castle/tower-square-mid", new Vector3(at.x, y, at.z), 5f, 0f, "castle_colormap");
+        y = Model("castle/tower-square-mid", new Vector3(at.x, y, at.z), 5f, 0f, "castle_colormap");
+        y = Model("castle/tower-square-top", new Vector3(at.x, y, at.z), 5f, 0f, "castle_colormap");
+        Model("castle/tower-square-roof", new Vector3(at.x, y, at.z), 5f, 0f, "castle_colormap");
+
+        var body = new GameObject("TowerBody");
+        body.transform.position = at;
+        AddBox(body, new Vector3(0f, 7f, 0f), new Vector3(5f, 14f, 5f));
     }
 
     // ---------- второй уровень ----------
