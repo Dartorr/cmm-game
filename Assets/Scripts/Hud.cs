@@ -12,8 +12,7 @@ public class Hud : MonoBehaviour
 
     Text hint;
     Text quest;
-    Text reputation;
-    Text stats;
+    Text jumpDebug;
     Text journalText;
     GameObject journalPanel;
     GameObject pausePanel;
@@ -44,13 +43,14 @@ public class Hud : MonoBehaviour
         quest.horizontalOverflow = HorizontalWrapMode.Wrap;
         quest.rectTransform.sizeDelta = new Vector2(700f, 120f);
 
-        reputation = MakeText("Reputation", root, 20, TextAnchor.UpperRight);
-        reputation.rectTransform.anchoredPosition = new Vector2(-20f, -20f);
-
-        stats = MakeText("Stats", root, 18, TextAnchor.UpperRight);
-        stats.rectTransform.anchoredPosition = new Vector2(-20f, -50f);
-        stats.horizontalOverflow = HorizontalWrapMode.Wrap;
-        stats.rectTransform.sizeDelta = new Vector2(420f, 100f);
+        // отладочный индикатор прыжка, потом уберём
+        jumpDebug = MakeText("JumpDebug", root, 18, TextAnchor.LowerLeft);
+        jumpDebug.rectTransform.anchorMin = new Vector2(0f, 0f);
+        jumpDebug.rectTransform.anchorMax = new Vector2(0f, 0f);
+        jumpDebug.rectTransform.pivot = new Vector2(0f, 0f);
+        jumpDebug.rectTransform.anchoredPosition = new Vector2(20f, 20f);
+        jumpDebug.color = new Color(1f, 0.9f, 0.4f);
+        jumpDebug.horizontalOverflow = HorizontalWrapMode.Overflow;
 
         hint = MakeText("Hint", root, 22, TextAnchor.LowerCenter);
         hint.rectTransform.anchorMin = new Vector2(0f, 0f);
@@ -66,13 +66,10 @@ public class Hud : MonoBehaviour
     void Update()
     {
         if (quest != null) quest.text = trackerOn ? Game.QuestText() : "";
-        if (reputation != null) reputation.text = "Репутация: " + Game.reputation + " (" + Game.ReputationRank() + ")";
 
-        if (stats != null)
+        if (jumpDebug != null && Player.I != null)
         {
-            string gear = Game.EquipmentText();
-            stats.text = "Атака: " + Game.attack + "    Защита: " + Game.defense + "\n" +
-                         (gear.Length > 0 ? "Экипировка: " + gear : "Экипировка: нет");
+            jumpDebug.text = Player.I.CanJump ? "Прыжок: МОЖНО" : "Прыжок: нельзя";
         }
 
         if (journalOpen && journalText != null) journalText.text = Game.JournalText();

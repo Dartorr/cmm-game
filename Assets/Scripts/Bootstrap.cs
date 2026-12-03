@@ -291,16 +291,13 @@ public class Bootstrap : MonoBehaviour
 
         Dialogue.Ensure();
 
-        // необязательные предметы
-        var sword = ModelObj("town/blade", new Vector3(-6f, 0f, 4f), 2f, 20f, "town_colormap");
-        if (sword != null)
-        {
-            AddBox(sword, new Vector3(0f, 0.5f, 0f), new Vector3(0.6f, 1.2f, 0.6f));
-            sword.AddComponent<Sword>();
-        }
-
-        var vest = Box("Vest", new Vector3(-16f, 0.4f, 11f), new Vector3(0.9f, 0.9f, 0.5f), new Color(0.45f, 0.28f, 0.15f));
-        vest.AddComponent<Vest>();
+        // зона сразу за калиткой: после неё меняется текущее задание
+        var pass = new GameObject("GateZone");
+        pass.transform.position = new Vector3(4f, 2f, 9.5f);
+        var passBox = pass.AddComponent<BoxCollider>();
+        passBox.size = new Vector3(6f, 4f, 1.5f);
+        passBox.isTrigger = true;
+        pass.AddComponent<GateZone>();
 
         // второй квест: рычаг, метка пути и зона у башни
         var lever = Box("Lever", new Vector3(1.2f, 1f, 9.6f), new Vector3(0.2f, 2f, 0.2f), new Color(0.3f, 0.22f, 0.14f));

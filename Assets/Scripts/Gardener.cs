@@ -12,12 +12,6 @@ public class Gardener : Usable
     {
         Dialogue.Ensure();
 
-        if (Game.reputation <= -50)
-        {
-            Dialogue.Say("Садовник", new[] { "Убирайся с глаз. Не о чем нам говорить." });
-            return;
-        }
-
         if (Game.lanternQuest == 0) FirstTalk();
         else if (Game.lanternQuest == 1 && Game.hasLantern) HandIn();
         else if (Game.lanternQuest == 1) Dialogue.Say("Садовник", new[] { "Ищи фонарь у домов и вернись ко мне." });
@@ -48,8 +42,6 @@ public class Gardener : Usable
         if (choice == 0)
         {
             Game.lanternQuest = 1;
-            Game.reputation += 5;
-            if (Hud.I != null) Hud.I.SetQuest("Фонарь садовника: найти фонарь у домов и принести садовнику");
             Dialogue.Say("Садовник", new[]
             {
                 "Если найдёшь фонарь — принеси мне.",
@@ -74,7 +66,6 @@ public class Gardener : Usable
         }
         else
         {
-            Game.reputation -= 5;
             Dialogue.Say("Садовник", new[]
             {
                 "Без фонаря далеко не уйдёшь.",
@@ -93,9 +84,7 @@ public class Gardener : Usable
         {
             Game.hasLantern = false;
             Game.lanternQuest = 2;
-            Game.reputation += 15;
             Gate.OpenAll();
-            if (Hud.I != null) Hud.I.SetQuest("Пройти через калитку к башне");
         });
     }
 
@@ -112,7 +101,6 @@ public class Gardener : Usable
         else if (Game.pathQuest == 1 && Game.sawTower && Game.pulledLever && Game.hasMarker)
         {
             Game.pathQuest = 2;
-            Game.reputation += 10;
             Dialogue.Say("Садовник", new[] { "Вижу, ты разведал путь. Теперь знаешь, куда идти." });
         }
         else if (Game.pathQuest == 1)
@@ -124,7 +112,7 @@ public class Gardener : Usable
         }
         else
         {
-            Dialogue.Say("Садовник", new[] { "Калитка открыта — иди к башне." });
+            Dialogue.Say("Садовник", new[] { "Калитка открыта — зажги чаши у башни, они открывают портал." });
         }
     }
 

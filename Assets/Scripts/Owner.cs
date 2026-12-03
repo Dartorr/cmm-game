@@ -25,9 +25,10 @@ public class Owner : Usable
 
     void Answer(int choice)
     {
+        Game.talkedToOwner = true;
+
         if (choice == 0)
         {
-            Game.reputation += 10;
             Dialogue.Say("Хозяин книги", new[]
             {
                 "Дар нельзя положить в книгу.",

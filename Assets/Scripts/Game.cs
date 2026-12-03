@@ -1,15 +1,10 @@
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 // Общее состояние партии. Просто статические поля — так дешевле всего.
 public static class Game
 {
-    public static int reputation;      // -100..100
-    public static int attack;          // характеристика с мечом
-    public static int defense;         // характеристика с жилетом
-
     public static bool hasLantern;
-    public static bool hasSword;
-    public static bool hasVest;
     public static bool hasMarker;
 
     // Квест «Фонарь садовника»: 0 не взят, 1 взят, 2 сдан
@@ -20,44 +15,41 @@ public static class Game
     public static bool sawTower;
     public static bool pulledLever;
 
-    public static bool cupsSolved;
     public static bool gateOpen;
+    public static bool passedGate;
+    public static bool cupsSolved;
+    public static bool talkedToOwner;
 
     public static void Reset()
     {
-        reputation = 0; attack = 0; defense = 0;
-        hasLantern = false; hasSword = false; hasVest = false; hasMarker = false;
-        lanternQuest = 0; pathQuest = 0;
-        sawTower = false; pulledLever = false;
-        cupsSolved = false; gateOpen = false;
-    }
-
-    public static string ReputationRank()
-    {
-        if (reputation <= -50) return "Ненависть";
-        if (reputation < 0) return "Неприязнь";
-        if (reputation < 50) return "Нейтралитет";
-        return "Уважение";
-    }
-
-    public static string EquipmentText()
-    {
-        string text = "";
-        if (hasSword) text += "учебный меч ";
-        if (hasVest) text += "кожаный жилет ";
-        if (hasLantern) text += "фонарь ";
-        if (hasMarker) text += "метка пути ";
-        return text.Trim();
+        hasLantern = false;
+        hasMarker = false;
+        lanternQuest = 0;
+        pathQuest = 0;
+        sawTower = false;
+        pulledLever = false;
+        gateOpen = false;
+        passedGate = false;
+        cupsSolved = false;
+        talkedToOwner = false;
     }
 
     // Короткая строка текущего задания для трекера на экране.
     public static string QuestText()
     {
+        if (SceneManager.GetActiveScene().name == "Level_02")
+        {
+            return talkedToOwner
+                ? "Вы добрались до хозяина книги"
+                : "Дойти до хозяина книги на верхней площадке";
+        }
+
         if (lanternQuest == 0) return "Поговорить с садовником";
         if (lanternQuest == 1 && !hasLantern) return "Фонарь садовника: найти фонарь у домов";
         if (lanternQuest == 1) return "Фонарь садовника: отнести фонарь садовнику";
-        if (pathQuest == 1) return "Путь к башне: разведать дорогу";
-        return "Пройти через калитку к башне";
+        if (!passedGate) return "Пройти через калитку к башне";
+        if (!cupsSolved) return "Зажечь три чаши у башни, чтобы открыть портал";
+        return "Пройти через портал";
     }
 
     // Полный журнал заданий по клавише J.
@@ -79,7 +71,7 @@ public static class Game
         }
         else text += "[x] Путь к башне — выполнен\n";
 
-        text += "\nРепутация: " + reputation + " (" + ReputationRank() + ")";
+        text += "\n" + (cupsSolved ? "[x] Чаши зажжены — портал открыт" : "[ ] Зажечь три чаши у башни");
         return text;
     }
 }
