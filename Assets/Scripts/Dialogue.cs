@@ -89,6 +89,12 @@ public class Dialogue : MonoBehaviour
             return;
         }
 
+        if (Input.GetKeyDown(KeyCode.Escape))
+        {
+            Close();
+            return;
+        }
+
         if (Input.GetKeyDown(KeyCode.E) || Input.GetKeyDown(KeyCode.Space) ||
             Input.GetKeyDown(KeyCode.Return) || Input.GetMouseButtonDown(0))
         {

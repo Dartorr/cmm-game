@@ -9,6 +9,7 @@ public class Player : MonoBehaviour
     public float runSpeed = 7.5f;
     public float jumpForce = 6.5f;
     public float mouseSensitivity = 2.5f;
+    public float camDistance = 7f;
 
     CharacterController cc;
     Transform cam;
@@ -33,8 +34,8 @@ public class Player : MonoBehaviour
 
     void Update()
     {
-        // Пока открыт диалог, игрок стоит на месте.
-        if (Dialogue.IsOpen)
+        // Пока открыт диалог или пауза, игрок стоит на месте.
+        if (Dialogue.IsOpen || Hud.IsPaused)
         {
             near = null;
             return;
@@ -94,9 +95,9 @@ public class Player : MonoBehaviour
     void FollowCamera()
     {
         if (cam == null) return;
-        Vector3 focus = transform.position + Vector3.up * 1.6f;
+        Vector3 focus = transform.position + Vector3.up * 1.9f;
         Quaternion rot = Quaternion.Euler(pitch, yaw, 0f);
-        Vector3 want = focus - rot * Vector3.forward * 4.5f;
+        Vector3 want = focus - rot * Vector3.forward * camDistance;
         cam.position = Vector3.Lerp(cam.position, want, 12f * Time.deltaTime);
         cam.rotation = rot;
     }
@@ -111,8 +112,8 @@ public class Player : MonoBehaviour
         FollowCamera();
         if (cam != null)
         {
-            Vector3 focus = position + Vector3.up * 1.6f;
-            cam.position = focus - Quaternion.Euler(pitch, yaw, 0f) * Vector3.forward * 4.5f;
+            Vector3 focus = position + Vector3.up * 1.9f;
+            cam.position = focus - Quaternion.Euler(pitch, yaw, 0f) * Vector3.forward * camDistance;
         }
     }
 

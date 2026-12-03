@@ -101,6 +101,48 @@ public class Gardener : Usable
 
     void AfterQuest()
     {
-        Dialogue.Say("Садовник", new[] { "Калитка открыта — иди к башне." });
+        if (Game.pathQuest == 0)
+        {
+            Dialogue.Ask("Садовник", "Раз уж ты идешь к башне — разведай путь?", new[]
+            {
+                "Дай мне дело",
+                "Пока нет"
+            }, TakePathQuest);
+        }
+        else if (Game.pathQuest == 1 && Game.sawTower && Game.pulledLever && Game.hasMarker)
+        {
+            Game.pathQuest = 2;
+            Game.reputation += 10;
+            Dialogue.Say("Садовник", new[] { "Вижу, ты разведал путь. Теперь знаешь, куда идти." });
+        }
+        else if (Game.pathQuest == 1)
+        {
+            Dialogue.Say("Садовник", new[]
+            {
+                "Дойди до зоны у башни, дёрни рычаг у калитки и возьми метку пути рядом."
+            });
+        }
+        else
+        {
+            Dialogue.Say("Садовник", new[] { "Калитка открыта — иди к башне." });
+        }
+    }
+
+    void TakePathQuest(int choice)
+    {
+        if (choice == 0)
+        {
+            Game.pathQuest = 1;
+            Dialogue.Say("Садовник", new[]
+            {
+                "Дойди до зоны у башни.",
+                "Дёрни рычаг у калитки.",
+                "И возьми метку пути рядом."
+            });
+        }
+        else
+        {
+            Dialogue.Say("Садовник", new[] { "Как знаешь." });
+        }
     }
 }

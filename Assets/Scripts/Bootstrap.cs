@@ -209,10 +209,10 @@ public class Bootstrap : MonoBehaviour
         Model("town/tree", new Vector3(7f, 0f, 2f), 2.5f, 0f, "town_colormap");
 
         var title = Label("Title", "КНИГА ПУТИ", 60, TextAnchor.UpperCenter);
-        title.rectTransform.anchoredPosition = new Vector2(0f, -80f);
+        title.rectTransform.anchoredPosition = new Vector2(0f, -70f);
 
         var hint = Label("Hint", "Enter — новая игра,  Esc — выход", 28, TextAnchor.UpperCenter);
-        hint.rectTransform.anchoredPosition = new Vector2(0f, -200f);
+        hint.rectTransform.anchoredPosition = new Vector2(0f, -180f);
 
         gameObject.AddComponent<Menu>();
     }
@@ -273,15 +273,42 @@ public class Bootstrap : MonoBehaviour
 
         Dialogue.Ensure();
 
+        // необязательные предметы
+        var sword = ModelObj("town/blade", new Vector3(-6f, 0f, 4f), 2f, 20f, "town_colormap");
+        if (sword != null)
+        {
+            AddBox(sword, new Vector3(0f, 0.5f, 0f), new Vector3(0.6f, 1.2f, 0.6f));
+            sword.AddComponent<Sword>();
+        }
+
+        var vest = Box("Vest", new Vector3(-16f, 0.4f, 11f), new Vector3(0.9f, 0.9f, 0.5f), new Color(0.45f, 0.28f, 0.15f));
+        vest.AddComponent<Vest>();
+
+        // второй квест: рычаг, метка пути и зона у башни
+        var lever = Box("Lever", new Vector3(1.2f, 1f, 9.6f), new Vector3(0.2f, 2f, 0.2f), new Color(0.3f, 0.22f, 0.14f));
+        lever.AddComponent<Lever>();
+
+        var marker = Box("Marker", new Vector3(8f, 0.4f, 6f), new Vector3(0.6f, 0.6f, 0.6f), new Color(0.85f, 0.75f, 0.25f));
+        marker.AddComponent<Marker>();
+
+        var zone = new GameObject("TowerZone");
+        zone.transform.position = new Vector3(24f, 2f, 12f);
+        var zoneBox = zone.AddComponent<BoxCollider>();
+        zoneBox.size = new Vector3(14f, 6f, 14f);
+        zoneBox.isTrigger = true;
+        zone.AddComponent<TowerZone>();
+
         MakePlayer(new Vector3(0f, 0.3f, 24f));
         MakeCamera(new Vector3(0f, 3f, 28f));
         gameObject.AddComponent<Hud>();
     }
 
     // Дом из четырёх стеновых панелей и плоской крыши.
+    // У панели Kenney толщина по X, а ширина по Z — поэтому переднюю и заднюю
+    // стену поворачиваем на 90 градусов, боковые ставим как есть.
     void MakeHouse(Vector3 at, string front)
     {
-        const float size = 4f;
+        const float size = 6f;
         float half = size * 0.5f;
 
         var root = new GameObject("House");
@@ -289,10 +316,10 @@ public class Bootstrap : MonoBehaviour
         AddBox(root, new Vector3(0f, size * 0.5f, 0f), new Vector3(size, size, size));
 
         string frontPiece = front == "door" ? "town/wall-door" : "town/wall-window-shutters";
-        Model(frontPiece, at + new Vector3(0f, 0f, half), size, 0f, "town_colormap");
-        Model("town/wall", at + new Vector3(0f, 0f, -half), size, 180f, "town_colormap");
-        Model("town/wall", at + new Vector3(-half, 0f, 0f), size, 90f, "town_colormap");
-        Model("town/wall-window-shutters", at + new Vector3(half, 0f, 0f), size, -90f, "town_colormap");
+        Model(frontPiece, at + new Vector3(0f, 0f, half), size, 90f, "town_colormap");
+        Model("town/wall", at + new Vector3(0f, 0f, -half), size, 90f, "town_colormap");
+        Model("town/wall", at + new Vector3(-half, 0f, 0f), size, 0f, "town_colormap");
+        Model("town/wall-window-shutters", at + new Vector3(half, 0f, 0f), size, 0f, "town_colormap");
         Model("town/roof-flat", at + new Vector3(0f, size, 0f), size, 0f, "town_colormap");
     }
 
@@ -321,6 +348,13 @@ public class Bootstrap : MonoBehaviour
 
     // ---------- интерфейс ----------
 
+    // Корневой объект интерфейса. Создаётся при первом обращении.
+    public static Transform UIRoot()
+    {
+        if (canvas == null) Label("Warmup", "", 1, TextAnchor.UpperLeft);
+        return canvas.transform;
+    }
+
     public static Text Label(string name, string text, int size, TextAnchor anchor)
     {
         if (canvas == null)
@@ -345,6 +379,7 @@ public class Bootstrap : MonoBehaviour
         var rect = label.rectTransform;
         rect.anchorMin = new Vector2(0f, 1f);
         rect.anchorMax = new Vector2(1f, 1f);
+        rect.pivot = new Vector2(0.5f, 1f);
         rect.sizeDelta = new Vector2(0f, 200f);
         return label;
     }
