@@ -32,6 +32,8 @@ public class Menu : MonoBehaviour
 
         MakeButton(canvas.transform, "Новая игра", new Vector2(0f, -40f), StartGame);
         MakeButton(canvas.transform, "Выход", new Vector2(0f, -110f), Quit);
+
+        Bootstrap.EnsureEventSystem();
     }
 
     void Update()
@@ -43,7 +45,7 @@ public class Menu : MonoBehaviour
     void StartGame()
     {
         Sound.Beep();
-        SceneManager.LoadScene("Level_01");
+        Loading.Load("Level_01");
     }
 
     void Quit()

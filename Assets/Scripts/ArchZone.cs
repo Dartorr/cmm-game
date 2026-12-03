@@ -14,6 +14,6 @@ public class ArchZone : MonoBehaviour
             return;
         }
 
-        SceneManager.LoadScene("Level_02");
+        Loading.Load("Level_02");
     }
 }

@@ -487,6 +487,20 @@ public class Bootstrap : MonoBehaviour
         return canvas.transform;
     }
 
+    // Создаёт EventSystem вместе с input-модулем. Без модуля кнопки не нажимаются.
+    public static void EnsureEventSystem()
+    {
+        var existing = Object.FindAnyObjectByType<UnityEngine.EventSystems.EventSystem>();
+        if (existing == null)
+        {
+            existing = new GameObject("EventSystem").AddComponent<UnityEngine.EventSystems.EventSystem>();
+        }
+        if (existing.GetComponent<UnityEngine.EventSystems.StandaloneInputModule>() == null)
+        {
+            existing.gameObject.AddComponent<UnityEngine.EventSystems.StandaloneInputModule>();
+        }
+    }
+
     public static Text Label(string name, string text, int size, TextAnchor anchor)
     {
         if (canvas == null)
@@ -496,7 +510,7 @@ public class Bootstrap : MonoBehaviour
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
             go.AddComponent<CanvasScaler>().uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
             go.AddComponent<GraphicRaycaster>();
-            new GameObject("EventSystem").AddComponent<UnityEngine.EventSystems.EventSystem>();
+            EnsureEventSystem();
         }
 
         var obj = new GameObject(name);

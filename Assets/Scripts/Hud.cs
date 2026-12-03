@@ -28,6 +28,7 @@ public class Hud : MonoBehaviour
     void Start()
     {
         var root = Bootstrap.UIRoot();
+        Bootstrap.EnsureEventSystem();
 
         quest = MakeText("Quest", root, 20, TextAnchor.UpperLeft);
         quest.rectTransform.anchoredPosition = new Vector2(20f, -20f);
@@ -141,7 +142,7 @@ public class Hud : MonoBehaviour
         MakeButton(pausePanel.transform, "В главное меню", new Vector2(0f, -30f), () =>
         {
             Time.timeScale = 1f;
-            SceneManager.LoadScene("MainMenu");
+            Loading.Load("MainMenu");
         });
 
         pausePanel.SetActive(false);

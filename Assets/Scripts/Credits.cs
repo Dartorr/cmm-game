@@ -67,7 +67,7 @@ public class Credits : MonoBehaviour
         if (timer > 2f && (Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.Return)))
         {
             Time.timeScale = 1f;
-            SceneManager.LoadScene("MainMenu");
+            Loading.Load("MainMenu");
         }
     }
 }
