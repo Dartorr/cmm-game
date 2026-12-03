@@ -15,6 +15,7 @@ public class Player : MonoBehaviour
     float yaw;
     float pitch;
     float fallSpeed;
+    Usable near;
 
     void Awake()
     {
@@ -32,6 +33,13 @@ public class Player : MonoBehaviour
 
     void Update()
     {
+        // Пока открыт диалог, игрок стоит на месте.
+        if (Dialogue.IsOpen)
+        {
+            near = null;
+            return;
+        }
+
         Look();
 
         float h = Input.GetAxisRaw("Horizontal");
@@ -51,6 +59,29 @@ public class Player : MonoBehaviour
         cc.Move(Vector3.up * fallSpeed * Time.deltaTime);
 
         FollowCamera();
+        FindNear();
+    }
+
+    // Ищет ближайший объект для взаимодействия и показывает подсказку.
+    void FindNear()
+    {
+        near = null;
+        float best = 2.6f;
+        var hits = Physics.OverlapSphere(transform.position + Vector3.up * 0.9f, best);
+        foreach (var hit in hits)
+        {
+            var usable = hit.GetComponentInParent<Usable>();
+            if (usable == null) continue;
+            float dist = Vector3.Distance(transform.position, usable.transform.position);
+            if (dist < best)
+            {
+                best = dist;
+                near = usable;
+            }
+        }
+
+        if (Hud.I != null) Hud.I.SetHint(near != null ? near.Hint() : "");
+        if (near != null && Input.GetKeyDown(KeyCode.E)) near.Use();
     }
 
     void Look()

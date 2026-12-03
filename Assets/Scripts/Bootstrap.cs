@@ -165,6 +165,29 @@ public class Bootstrap : MonoBehaviour
         // забор вдоль дороги
         Box("Fence", new Vector3(7.5f, 0.7f, 18f), new Vector3(0.3f, 1.4f, 20f), new Color(0.5f, 0.35f, 0.22f));
 
+        // калитка: закрыта, пока садовник не получит фонарь
+        Box("GatePostLeft", new Vector3(1f, 1.6f, 8f), new Vector3(0.4f, 3.2f, 0.4f), new Color(0.45f, 0.32f, 0.2f));
+        Box("GatePostRight", new Vector3(7f, 1.6f, 8f), new Vector3(0.4f, 3.2f, 0.4f), new Color(0.45f, 0.32f, 0.2f));
+        var gate = Box("Gate", new Vector3(4f, 1.4f, 8f), new Vector3(6f, 2.8f, 0.3f), new Color(0.42f, 0.3f, 0.18f));
+        gate.AddComponent<Gate>();
+
+        // садовник у дороги
+        var gardener = GameObject.CreatePrimitive(PrimitiveType.Capsule);
+        gardener.name = "Gardener";
+        gardener.transform.position = new Vector3(1.6f, 1f, 15f);
+        gardener.GetComponent<Renderer>().sharedMaterial = Mat(new Color(0.35f, 0.5f, 0.28f));
+        var gardenerHead = Ball("Head", Vector3.zero, 0.28f, new Color(0.95f, 0.82f, 0.66f));
+        Destroy(gardenerHead.GetComponent<Collider>());
+        gardenerHead.transform.SetParent(gardener.transform, false);
+        gardenerHead.transform.localPosition = new Vector3(0f, 0.55f, 0f);
+        gardener.AddComponent<Gardener>();
+
+        // фонарь лежит у домов
+        var lantern = Cyl("Lantern", new Vector3(-2f, 0.35f, 19f), 0.25f, 0.7f, new Color(0.9f, 0.75f, 0.3f));
+        lantern.AddComponent<Lantern>();
+
+        Dialogue.Ensure();
+
         MakePlayer(new Vector3(0f, 0.3f, 24f));
         MakeCamera(new Vector3(0f, 3f, 28f));
 
