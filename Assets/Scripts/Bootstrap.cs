@@ -10,6 +10,7 @@ public class Bootstrap : MonoBehaviour
 
     static Canvas canvas;
     static Dictionary<string, Material> materials = new Dictionary<string, Material>();
+    static Dictionary<Color, Material> colorMaterials = new Dictionary<Color, Material>();
 
     void Awake()
     {
@@ -17,6 +18,14 @@ public class Bootstrap : MonoBehaviour
         Cursor.lockState = CursorLockMode.None;
         Cursor.visible = true;
 
+        // В выпеченных сценах Bootstrap нет вообще, этот путь нужен только для
+        // старых резервных сцен из Scenes_bak.
+        if (Application.isPlaying) BuildNow();
+    }
+
+    // Собирает уровень. Вызывается из Awake в игре и из редакторного скрипта при выпечке.
+    public void BuildNow()
+    {
         if (scene == 0)
         {
             Game.Reset();
@@ -30,6 +39,20 @@ public class Bootstrap : MonoBehaviour
         {
             BuildLevel2();
         }
+    }
+
+    // Материалы из ассетов, которые подставляет скрипт выпечки.
+    public static void SetPackMaterials(Dictionary<string, Material> fromAssets)
+    {
+        materials = fromAssets;
+    }
+
+    // Объект с системами (HUD, меню, уровень), чтобы не вешать их на Bootstrap.
+    static GameObject Systems()
+    {
+        var go = GameObject.Find("Systems");
+        if (go == null) go = new GameObject("Systems");
+        return go;
     }
 
     // ---------- общие помощники ----------
@@ -60,10 +83,13 @@ public class Bootstrap : MonoBehaviour
 
     static Material Mat(Color color)
     {
+        if (colorMaterials.ContainsKey(color)) return colorMaterials[color];
+
         var shader = Shader.Find("Universal Render Pipeline/Lit");
         if (shader == null) shader = Shader.Find("Standard");
         var mat = new Material(shader);
         mat.color = color;
+        colorMaterials[color] = mat;
         return mat;
     }
 
@@ -232,7 +258,7 @@ public class Bootstrap : MonoBehaviour
         var hint = Label("Hint", "Enter — новая игра,  Esc — выход", 28, TextAnchor.UpperCenter);
         hint.rectTransform.anchoredPosition = new Vector2(0f, -180f);
 
-        gameObject.AddComponent<Menu>();
+        Systems().AddComponent<Menu>();
     }
 
     // ---------- первый уровень ----------
@@ -317,7 +343,7 @@ public class Bootstrap : MonoBehaviour
         archBox.isTrigger = true;
         arch.AddComponent<ArchZone>();
 
-        Dialogue.Ensure();
+        if (Application.isPlaying) Dialogue.Ensure();
 
         // зона сразу за калиткой: после неё меняется текущее задание
         var pass = new GameObject("GateZone");
@@ -343,7 +369,7 @@ public class Bootstrap : MonoBehaviour
 
         MakePlayer(new Vector3(0f, 0.3f, 24f));
         MakeCamera(new Vector3(0f, 3f, 28f));
-        gameObject.AddComponent<Hud>();
+        Systems().AddComponent<Hud>();
     }
 
     // Дом из четырёх стеновых панелей и плоской крыши.
@@ -411,7 +437,6 @@ public class Bootstrap : MonoBehaviour
         MakeSun();
 
         var startPos = new Vector3(0f, 0.5f, 0f);
-        Level2.start = startPos;
 
         Color stone = new Color(0.7f, 0.72f, 0.75f);
         Color cloud = new Color(0.92f, 0.94f, 0.98f);
@@ -439,11 +464,13 @@ public class Bootstrap : MonoBehaviour
         var owner = MakeNpc("chars/elder", "char_elder", new Vector3(0f, 7f, 48f), 2.2f);
         owner.AddComponent<Owner>();
 
-        Dialogue.Ensure();
+        if (Application.isPlaying) Dialogue.Ensure();
         MakePlayer(startPos);
         MakeCamera(new Vector3(0f, 4f, -6f));
-        gameObject.AddComponent<Hud>();
-        gameObject.AddComponent<Level2>();
+
+        var systems = Systems();
+        systems.AddComponent<Hud>();
+        systems.AddComponent<Level2>().start = startPos;
     }
 
     static void Platform(Vector3 topPosition, Vector3 size, Color color)

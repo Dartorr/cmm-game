@@ -8,7 +8,7 @@ public class Player : MonoBehaviour
 
     public float walkSpeed = 4f;
     public float runSpeed = 7.5f;
-    public float jumpForce = 7.5f;
+    public float jumpForce = 12f;
     public float gravity = 20f;
     public float mouseSensitivity = 2.5f;
     public float camDistance = 7f;
