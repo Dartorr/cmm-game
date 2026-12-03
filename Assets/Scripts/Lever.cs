@@ -12,6 +12,7 @@ public class Lever : Usable
     {
         if (Game.pulledLever) return;
         Game.pulledLever = true;
+        Sound.Beep();
         transform.rotation = Quaternion.Euler(45f, transform.eulerAngles.y, 0f);
     }
 }

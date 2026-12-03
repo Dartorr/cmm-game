@@ -25,6 +25,7 @@ public class Dialogue : MonoBehaviour
     public static void Say(string speaker, string[] lines, Action onDone = null)
     {
         I.EnsureBuilt();
+        Sound.Beep();
         I.panel.SetActive(true);
         I.open = true;
         I.openFrame = Time.frameCount;
@@ -42,6 +43,7 @@ public class Dialogue : MonoBehaviour
     public static void Ask(string speaker, string question, string[] options, Action<int> onChoice)
     {
         I.EnsureBuilt();
+        Sound.Beep();
         I.panel.SetActive(true);
         I.open = true;
         I.openFrame = Time.frameCount;

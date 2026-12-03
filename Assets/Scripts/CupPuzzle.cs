@@ -29,6 +29,7 @@ public class CupPuzzle : MonoBehaviour
             {
                 Game.cupsSolved = true;
                 Portal.Show();
+                Sound.Portal();
                 if (Hud.I != null) Hud.I.SetHint("Портал открылся");
             }
             return;

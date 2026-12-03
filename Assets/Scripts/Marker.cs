@@ -11,6 +11,7 @@ public class Marker : Usable
     public override void Use()
     {
         Game.hasMarker = true;
+        Sound.Pickup();
         Destroy(gameObject);
     }
 }

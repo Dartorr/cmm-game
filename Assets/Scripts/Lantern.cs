@@ -11,6 +11,7 @@ public class Lantern : Usable
     public override void Use()
     {
         Game.hasLantern = true;
+        Sound.Pickup();
         if (Hud.I != null)
         {
             Hud.I.SetHint("Фонарь подобран");

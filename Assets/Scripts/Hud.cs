@@ -29,17 +29,8 @@ public class Hud : MonoBehaviour
     {
         var root = Bootstrap.UIRoot();
 
-        // полоска здоровья
-        var barBack = MakeImage(root, new Vector2(20f, -20f), new Vector2(240f, 22f), new Color(0f, 0f, 0f, 0.5f));
-        var fill = MakeImage(barBack.transform, Vector2.zero, Vector2.zero, new Color(0.75f, 0.25f, 0.2f));
-        Fill(fill.rectTransform);
-
-        var healthCaption = MakeText("HealthLabel", root, 16, TextAnchor.UpperLeft);
-        healthCaption.text = "Здоровье";
-        healthCaption.rectTransform.anchoredPosition = new Vector2(20f, -46f);
-
         quest = MakeText("Quest", root, 20, TextAnchor.UpperLeft);
-        quest.rectTransform.anchoredPosition = new Vector2(20f, -80f);
+        quest.rectTransform.anchoredPosition = new Vector2(20f, -20f);
         quest.horizontalOverflow = HorizontalWrapMode.Wrap;
         quest.rectTransform.sizeDelta = new Vector2(700f, 120f);
 
@@ -52,12 +43,14 @@ public class Hud : MonoBehaviour
         jumpDebug.color = new Color(1f, 0.9f, 0.4f);
         jumpDebug.horizontalOverflow = HorizontalWrapMode.Overflow;
 
-        hint = MakeText("Hint", root, 22, TextAnchor.LowerCenter);
-        hint.rectTransform.anchorMin = new Vector2(0f, 0f);
-        hint.rectTransform.anchorMax = new Vector2(1f, 0f);
-        hint.rectTransform.pivot = new Vector2(0.5f, 0f);
-        hint.rectTransform.anchoredPosition = new Vector2(0f, 40f);
+        // подсказка взаимодействия — сверху по центру
+        hint = MakeText("Hint", root, 24, TextAnchor.UpperCenter);
+        hint.rectTransform.anchorMin = new Vector2(0f, 1f);
+        hint.rectTransform.anchorMax = new Vector2(1f, 1f);
+        hint.rectTransform.pivot = new Vector2(0.5f, 1f);
+        hint.rectTransform.anchoredPosition = new Vector2(0f, -70f);
         hint.rectTransform.sizeDelta = new Vector2(0f, 60f);
+        hint.color = new Color(1f, 0.92f, 0.6f);
 
         BuildJournal(root);
         BuildPause(root);

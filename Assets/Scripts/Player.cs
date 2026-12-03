@@ -29,6 +29,13 @@ public class Player : MonoBehaviour
     float groundedAt = -10f;
     Usable near;
 
+    // Для покачивания модели и звука шагов.
+    Transform model;
+    Vector3 modelBase;
+    float bobTime;
+    float stepTimer;
+    float moving01;
+
     void Awake()
     {
         I = this;
@@ -41,6 +48,12 @@ public class Player : MonoBehaviour
         yaw = transform.eulerAngles.y;
         Cursor.lockState = CursorLockMode.Locked;
         Cursor.visible = false;
+
+        if (transform.childCount > 0)
+        {
+            model = transform.GetChild(0);
+            modelBase = model.localPosition;
+        }
     }
 
     void Update()
@@ -55,6 +68,8 @@ public class Player : MonoBehaviour
         Look();
         MoveHorizontal();
         MoveVertical();
+        Animate();
+        Footsteps();
         FollowCamera();
         FindNear();
     }
@@ -75,6 +90,41 @@ public class Player : MonoBehaviour
 
         float speed = Input.GetKey(KeyCode.LeftShift) ? runSpeed : walkSpeed;
         cc.Move(move * speed * Time.deltaTime);
+
+        moving01 = move.magnitude * (speed / runSpeed);
+    }
+
+    // Минимальная анимация: модель подпрыгивает и переваливается из стороны в сторону.
+    void Animate()
+    {
+        if (model == null) return;
+
+        float amount = Mathf.Clamp01(moving01 * 1.5f);
+        if (amount > 0.05f) bobTime += Time.deltaTime * 11f;
+
+        float lift = Mathf.Abs(Mathf.Sin(bobTime)) * 0.09f * amount;
+        float roll = Mathf.Sin(bobTime) * 8f * amount;
+
+        model.localPosition = modelBase + Vector3.up * lift;
+        model.localRotation = Quaternion.Euler(0f, 0f, roll);
+    }
+
+    // Шаги: короткий звук через равные промежутки, только когда идём по земле.
+    void Footsteps()
+    {
+        if (CanJump && moving01 > 0.1f)
+        {
+            stepTimer -= Time.deltaTime;
+            if (stepTimer <= 0f)
+            {
+                Sound.Step();
+                stepTimer = Mathf.Lerp(0.45f, 0.28f, Mathf.Clamp01(moving01));
+            }
+        }
+        else
+        {
+            stepTimer = 0f;
+        }
     }
 
     // Прыжок и гравитация.
@@ -97,6 +147,7 @@ public class Player : MonoBehaviour
             fallSpeed = jumpForce;
             groundedAt = -10f; // двойной прыжок запрещён
             CanJump = false;
+            Sound.Jump();
         }
 
         fallSpeed -= gravity * Time.deltaTime;
