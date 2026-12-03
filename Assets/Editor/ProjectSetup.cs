@@ -37,10 +37,18 @@ public static class ProjectSetup
         Debug.Log("SETUP DONE");
     }
 
-    // Включает URP: создаёт ассет рендер-пайплайна и назначает его проекту.
+    // Включает URP: ассет рендерера + ассет пайплайна, назначенный проекту.
     static void SetupUrp()
     {
         if (!Directory.Exists("Assets/Settings")) Directory.CreateDirectory("Assets/Settings");
+
+        const string rendererPath = "Assets/Settings/URP_Renderer.asset";
+        var renderer = AssetDatabase.LoadAssetAtPath<UniversalRendererData>(rendererPath);
+        if (renderer == null)
+        {
+            renderer = ScriptableObject.CreateInstance<UniversalRendererData>();
+            AssetDatabase.CreateAsset(renderer, rendererPath);
+        }
 
         const string path = "Assets/Settings/URP.asset";
         var asset = AssetDatabase.LoadAssetAtPath<UniversalRenderPipelineAsset>(path);
@@ -49,6 +57,14 @@ public static class ProjectSetup
             asset = UniversalRenderPipelineAsset.Create();
             AssetDatabase.CreateAsset(asset, path);
         }
+
+        // Рендерер прописываем через SerializedObject: так работает на всех версиях URP.
+        var so = new SerializedObject(asset);
+        var list = so.FindProperty("m_RendererDataList");
+        list.arraySize = 1;
+        list.GetArrayElementAtIndex(0).objectReferenceValue = renderer;
+        so.ApplyModifiedProperties();
+        EditorUtility.SetDirty(asset);
 
         GraphicsSettings.defaultRenderPipeline = asset;
         QualitySettings.renderPipeline = asset;
