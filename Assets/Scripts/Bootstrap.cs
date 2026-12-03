@@ -271,6 +271,24 @@ public class Bootstrap : MonoBehaviour
             lanternGo.AddComponent<Lantern>();
         }
 
+        // головоломка: три чаши у башни (левая, средняя, правая)
+        var cups = new Cup[3];
+        cups[0] = MakeCup(0, new Vector3(19f, 0f, 8f));
+        cups[1] = MakeCup(1, new Vector3(24f, 0f, 8f));
+        cups[2] = MakeCup(2, new Vector3(29f, 0f, 8f));
+
+        var puzzleGo = new GameObject("CupPuzzle");
+        var puzzle = puzzleGo.AddComponent<CupPuzzle>();
+        puzzle.cups = cups;
+
+        // арка на второй уровень
+        var arch = new GameObject("ArchZone");
+        arch.transform.position = new Vector3(32.5f, 2.5f, 12f);
+        var archBox = arch.AddComponent<BoxCollider>();
+        archBox.size = new Vector3(5f, 5f, 2f);
+        archBox.isTrigger = true;
+        arch.AddComponent<ArchZone>();
+
         Dialogue.Ensure();
 
         // необязательные предметы
@@ -336,14 +354,76 @@ public class Bootstrap : MonoBehaviour
         AddBox(body, new Vector3(0f, 7f, 0f), new Vector3(5f, 14f, 5f));
     }
 
+    // Чаша головоломки: чаша-цилиндр и огонёк, который включается при успехе.
+    Cup MakeCup(int index, Vector3 at)
+    {
+        var bowl = Cyl("Cup" + index, at + Vector3.up * 0.45f, 0.55f, 0.9f, new Color(0.75f, 0.6f, 0.25f));
+
+        var flame = Ball("Flame", at + Vector3.up * 1.35f, 0.32f, new Color(1f, 0.55f, 0.15f));
+        var flameCollider = flame.GetComponent<Collider>();
+        if (flameCollider != null) flameCollider.enabled = false;
+
+        var light = new GameObject("CupLight");
+        light.transform.position = at + Vector3.up * 1.6f;
+        var point = light.AddComponent<Light>();
+        point.type = LightType.Point;
+        point.range = 7f;
+        point.intensity = 3f;
+        point.color = new Color(1f, 0.65f, 0.25f);
+        light.transform.SetParent(flame.transform, true);
+
+        var cup = bowl.AddComponent<Cup>();
+        cup.index = index;
+        cup.flame = flame;
+        flame.SetActive(false);
+        return cup;
+    }
+
     // ---------- второй уровень ----------
 
     void BuildLevel2()
     {
         MakeSun();
-        Box("Start", new Vector3(0f, -0.5f, 0f), new Vector3(12f, 1f, 12f), new Color(0.6f, 0.72f, 0.5f));
-        MakePlayer(new Vector3(0f, 0.5f, 0f));
-        MakeCamera(new Vector3(0f, 3f, -6f));
+
+        var startPos = new Vector3(0f, 0.5f, 0f);
+        Level2.start = startPos;
+
+        Color stone = new Color(0.7f, 0.72f, 0.75f);
+        Color cloud = new Color(0.92f, 0.94f, 0.98f);
+
+        Platform(new Vector3(0f, 0f, 0f), new Vector3(14f, 1f, 14f), stone);
+
+        // ряд платформ, поднимающихся к верхней площадке
+        Platform(new Vector3(0f, 1f, 8f), new Vector3(6f, 1f, 6f), stone);
+        Platform(new Vector3(0f, 2f, 15f), new Vector3(6f, 1f, 6f), stone);
+        Platform(new Vector3(3f, 3f, 21f), new Vector3(6f, 1f, 6f), stone);
+        Platform(new Vector3(0f, 4f, 27f), new Vector3(6f, 1f, 6f), stone);
+        Platform(new Vector3(-3f, 5f, 33f), new Vector3(6f, 1f, 6f), stone);
+        Platform(new Vector3(0f, 6f, 39f), new Vector3(6f, 1f, 6f), stone);
+
+        // верхняя площадка
+        Platform(new Vector3(0f, 7f, 46f), new Vector3(18f, 1f, 18f), stone);
+
+        // облака вокруг
+        Ball("Cloud", new Vector3(-14f, 6f, 20f), 4f, cloud);
+        Ball("Cloud", new Vector3(13f, 9f, 30f), 5f, cloud);
+        Ball("Cloud", new Vector3(0f, 4f, 52f), 6f, cloud);
+        Ball("Cloud", new Vector3(-10f, 12f, 42f), 4.5f, cloud);
+
+        // хозяин книги
+        var owner = MakeNpc("chars/elder", "char_elder", new Vector3(0f, 7f, 48f), 2.2f);
+        owner.AddComponent<Owner>();
+
+        Dialogue.Ensure();
+        MakePlayer(startPos);
+        MakeCamera(new Vector3(0f, 4f, -6f));
+        gameObject.AddComponent<Hud>();
+        gameObject.AddComponent<Level2>();
+    }
+
+    static void Platform(Vector3 topPosition, Vector3 size, Color color)
+    {
+        Box("Platform", topPosition + new Vector3(0f, -size.y * 0.5f, 0f), size, color);
     }
 
     // ---------- интерфейс ----------
