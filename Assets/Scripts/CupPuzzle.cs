@@ -28,7 +28,8 @@ public class CupPuzzle : MonoBehaviour
             if (step >= order.Length)
             {
                 Game.cupsSolved = true;
-                if (Hud.I != null) Hud.I.SetHint("Проход в арке открыт");
+                Portal.Show();
+                if (Hud.I != null) Hud.I.SetHint("Портал открылся");
             }
             return;
         }

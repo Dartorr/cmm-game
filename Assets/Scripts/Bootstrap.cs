@@ -81,6 +81,24 @@ public class Bootstrap : MonoBehaviour
         return mat;
     }
 
+    // Материал с прозрачностью для URP (у Lit это отдельный режим).
+    static Material TransparentMat(Color color)
+    {
+        var shader = Shader.Find("Universal Render Pipeline/Lit");
+        if (shader == null) shader = Shader.Find("Standard");
+        var mat = new Material(shader);
+        mat.SetOverrideTag("RenderType", "Transparent");
+        mat.SetFloat("_Surface", 1f);
+        mat.SetFloat("_Blend", 0f);
+        mat.SetFloat("_ZWrite", 0f);
+        mat.SetInt("_SrcBlend", (int)UnityEngine.Rendering.BlendMode.SrcAlpha);
+        mat.SetInt("_DstBlend", (int)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+        mat.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+        mat.renderQueue = 3000;
+        mat.color = color;
+        return mat;
+    }
+
     static GameObject Box(string name, Vector3 position, Vector3 size, Color color)
     {
         var go = GameObject.CreatePrimitive(PrimitiveType.Cube);
@@ -239,6 +257,16 @@ public class Bootstrap : MonoBehaviour
         Box("ArchLeft", new Vector3(30f, 2.5f, 12f), new Vector3(1.2f, 5f, 1.2f), new Color(0.7f, 0.68f, 0.65f));
         Box("ArchRight", new Vector3(35f, 2.5f, 12f), new Vector3(1.2f, 5f, 1.2f), new Color(0.7f, 0.68f, 0.65f));
         Box("ArchTop", new Vector3(32.5f, 5.4f, 12f), new Vector3(6f, 0.8f, 1.2f), new Color(0.7f, 0.68f, 0.65f));
+
+        // портал: виден только после того, как зажжены чаши
+        var portal = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        portal.name = "Portal";
+        portal.transform.position = new Vector3(32.5f, 2.7f, 12f);
+        portal.transform.localScale = new Vector3(5f, 5f, 0.06f);
+        var portalCollider = portal.GetComponent<Collider>();
+        if (portalCollider != null) portalCollider.enabled = false;
+        portal.GetComponent<Renderer>().sharedMaterial = TransparentMat(new Color(0.25f, 0.55f, 1f, 0.45f));
+        portal.AddComponent<Portal>();
 
         // забор вдоль дороги
         for (float z = -2f; z <= 26f; z += 3f) Model("town/fence", new Vector3(9f, 0f, z), 3f, 0f, "town_colormap");

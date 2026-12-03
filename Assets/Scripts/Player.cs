@@ -15,6 +15,8 @@ public class Player : MonoBehaviour
 
     // Время, в течение которого прыжок ещё разрешён после отрыва от земли.
     public float jumpForgiveness = 0.12f;
+    // Длина луча вниз для проверки «на земле».
+    public float groundRay = 0.2f;
 
     // Для индикатора на экране.
     public bool CanJump { get; private set; }
@@ -76,18 +78,19 @@ public class Player : MonoBehaviour
     }
 
     // Прыжок и гравитация.
-    // Важно: isGrounded после Move бывает false даже стоя на земле (контроллер не
-    // зафиксировал контакт именно в этом кадре). Поэтому запоминаем время последнего
-    // касания и разрешаем прыжок ещё jumpForgiveness секунд после отрыва.
+    // Землю проверяем лучом из-под ног: CharacterController.isGrounded обновляется
+    // только когда Move реально сдвинул капсулу, поэтому при Move(0) он «слепнет».
     void MoveVertical()
     {
-        if (cc.isGrounded)
+        bool onGround = OnGround();
+
+        if (onGround)
         {
             groundedAt = Time.time;
             if (fallSpeed < 0f) fallSpeed = -2f;
         }
 
-        CanJump = cc.isGrounded || (Time.time - groundedAt) < jumpForgiveness;
+        CanJump = onGround || (Time.time - groundedAt) < jumpForgiveness;
 
         if (CanJump && Input.GetKeyDown(KeyCode.Space))
         {
@@ -98,6 +101,19 @@ public class Player : MonoBehaviour
 
         fallSpeed -= gravity * Time.deltaTime;
         cc.Move(Vector3.up * fallSpeed * Time.deltaTime);
+    }
+
+    // Луч из точки чуть выше ступней вниз. Триггеры и собственный коллайдер игнорируем.
+    bool OnGround()
+    {
+        Vector3 origin = transform.position + Vector3.up * 0.1f;
+        var hits = Physics.RaycastAll(origin, Vector3.down, groundRay, ~0, QueryTriggerInteraction.Ignore);
+        foreach (var hit in hits)
+        {
+            if (hit.collider == cc) continue;
+            return true;
+        }
+        return false;
     }
 
     void FollowCamera()
