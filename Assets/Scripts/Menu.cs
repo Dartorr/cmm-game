@@ -30,10 +30,55 @@ public class Menu : MonoBehaviour
             canvas.AddComponent<GraphicRaycaster>();
         }
 
+        MakeBackground(canvas.transform);
+        MakeTitle(canvas.transform);
         MakeButton(canvas.transform, "Новая игра", new Vector2(0f, -40f), StartGame);
         MakeButton(canvas.transform, "Выход", new Vector2(0f, -110f), Quit);
 
         Bootstrap.EnsureEventSystem();
+    }
+
+    // Заголовок на светлой картинке: тёмный цвет и тень, иначе не читается.
+    static void MakeTitle(Transform canvas)
+    {
+        var title = GameObject.Find("Title");
+        if (title == null) return;
+
+        var text = title.GetComponent<Text>();
+        if (text != null) text.color = new Color(0.12f, 0.16f, 0.26f);
+
+        if (title.GetComponent<Shadow>() == null)
+        {
+            var shadow = title.AddComponent<Shadow>();
+            shadow.effectColor = new Color(1f, 1f, 1f, 0.5f);
+            shadow.effectDistance = new Vector2(2f, -2f);
+        }
+    }
+
+    // Картинка на весь экран вместо трёхмерной сцены.
+    static void MakeBackground(Transform canvas)
+    {
+        var texture = Resources.Load<Texture2D>("UI/menu-bg");
+        if (texture == null)
+        {
+            Debug.LogWarning("Нет картинки меню: Resources/UI/menu-bg");
+            return;
+        }
+
+        var go = new GameObject("Background");
+        go.transform.SetParent(canvas, false);
+        go.transform.SetAsFirstSibling();
+
+        var image = go.AddComponent<Image>();
+        image.sprite = Sprite.Create(texture, new Rect(0f, 0f, texture.width, texture.height), new Vector2(0.5f, 0.5f));
+        image.color = Color.white;
+        image.raycastTarget = false;
+
+        var rect = image.rectTransform;
+        rect.anchorMin = Vector2.zero;
+        rect.anchorMax = Vector2.one;
+        rect.offsetMin = Vector2.zero;
+        rect.offsetMax = Vector2.zero;
     }
 
     void Update()
