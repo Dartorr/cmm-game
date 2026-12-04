@@ -1,43 +1,20 @@
 using UnityEngine;
 
 // Проигрывает анимации персонажа: idle / walk / jump.
-// Клипы приходят ссылками из редактора, а компонент Animation собирается
-// в рантайме — так модель не зависит от того, что успел сгенерировать импортер.
+// Основной путь — Mecanim (Animator), legacy оставлен как запасной.
 public class CharacterAnim : MonoBehaviour
 {
     public string defaultState = "idle";
-    public AnimationClip[] clips;
 
-    Animation legacy;
     Animator animator;
+    Animation legacy;
     string current;
 
     void Awake()
     {
-        legacy = GetComponentInChildren<Animation>();
         animator = GetComponentInChildren<Animator>();
-
-        if (animator != null)
-        {
-            animator.applyRootMotion = false;
-            return;
-        }
-
-        if (legacy == null && clips != null && clips.Length > 0)
-        {
-            var target = transform.childCount > 0 ? transform.GetChild(0) : transform;
-            legacy = target.gameObject.AddComponent<Animation>();
-
-            foreach (var clip in clips)
-            {
-                if (clip == null) continue;
-                clip.wrapMode = (clip.name == "idle" || clip.name == "walk") ? WrapMode.Loop : WrapMode.Clamp;
-                legacy.AddClip(clip, clip.name);
-            }
-
-            legacy.playAutomatically = false;
-            legacy.cullingType = AnimationCullingType.AlwaysAnimate;
-        }
+        if (animator != null) animator.applyRootMotion = false;
+        else legacy = GetComponentInChildren<Animation>();
     }
 
     void Start()
@@ -50,12 +27,12 @@ public class CharacterAnim : MonoBehaviour
         if (current == state) return;
         current = state;
 
-        if (legacy != null)
+        if (animator != null)
         {
-            if (legacy.GetClip(state) != null) legacy.CrossFade(state, 0.1f);
+            animator.Play(state, 0, 0f);
             return;
         }
 
-        if (animator != null) animator.Play(state, 0, 0f);
+        if (legacy != null && legacy.GetClip(state) != null) legacy.CrossFade(state, 0.1f);
     }
 }

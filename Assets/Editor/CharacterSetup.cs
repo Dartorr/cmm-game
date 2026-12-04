@@ -1,12 +1,13 @@
 using System.Collections.Generic;
+using System.IO;
 using UnityEditor;
+using UnityEditor.Animations;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-// Переводит модели персонажей на legacy-анимацию и расставляет их в выпеченных сценах.
-// Legacy выбран потому, что ему не нужен Avatar: у Generic-рига с пустым аватаром
-// Mecanim просто ничего не проигрывает.
+// Настройка анимаций персонажей: Generic-риг, зацикленные idle/walk, контроллеры
+// и расстановка моделей в выпеченных сценах.
 public static class CharacterSetup
 {
     const string maleB = "Assets/Resources/Models/character-male-b.fbx";
@@ -16,45 +17,108 @@ public static class CharacterSetup
     [MenuItem("Tools/Swap Characters")]
     public static void Run()
     {
-        SetLegacy(maleF);
-        SetLegacy(maleB);
-        SetLegacy(femaleB);
+        // idle и walk обязаны быть зациклены, иначе персонаж замирает на последнем кадре
+        SetGeneric(maleF);
+        SetGeneric(maleB);
+        SetGeneric(femaleB);
+
+        var playerController = BuildController("Assets/Animators/Player.controller", maleF, "idle", "walk", "jump");
+        var npcController = BuildController("Assets/Animators/Npc.controller", maleB, "idle");
+        var elderController = BuildController("Assets/Animators/Elder.controller", femaleB, "idle");
 
         EditScene("Assets/Scenes/Level_01.unity", root =>
         {
             var player = FindByComponent<Player>(root);
-            if (player != null) Replace(player.gameObject, maleF, 1.7f, null, "idle", "walk", "jump");
+            if (player != null) Replace(player.gameObject, maleF, 1.7f, playerController, null);
 
             var gardener = FindByComponent<Gardener>(root);
-            if (gardener != null) Replace(gardener.gameObject, maleB, 1.7f, "idle", "idle");
+            if (gardener != null) Replace(gardener.gameObject, maleB, 1.7f, npcController, "idle");
         });
 
         EditScene("Assets/Scenes/Level_02.unity", root =>
         {
             var player = FindByComponent<Player>(root);
-            if (player != null) Replace(player.gameObject, maleF, 1.7f, null, "idle", "walk", "jump");
+            if (player != null) Replace(player.gameObject, maleF, 1.7f, playerController, null);
 
             var owner = FindByComponent<Owner>(root);
-            if (owner != null) Replace(owner.gameObject, femaleB, 2.2f, "idle", "idle");
+            if (owner != null) Replace(owner.gameObject, femaleB, 2.2f, elderController, "idle");
         });
 
         AssetDatabase.SaveAssets();
         Debug.Log("CHARS DONE");
     }
 
-    // Legacy-режим импорта: Unity сама создаёт Animation с клипами, Avatar не нужен.
-    static void SetLegacy(string path)
+    // Generic-риг плюс зацикливание idle и walk на уровне импорта.
+    static void SetGeneric(string path)
     {
         var importer = AssetImporter.GetAtPath(path) as ModelImporter;
         if (importer == null) return;
-        if (importer.animationType == ModelImporterAnimationType.Legacy) return;
 
-        importer.animationType = ModelImporterAnimationType.Legacy;
-        importer.SaveAndReimport();
-        Debug.Log("LEGACY " + path);
+        bool changed = false;
+
+        if (importer.animationType != ModelImporterAnimationType.Generic)
+        {
+            importer.animationType = ModelImporterAnimationType.Generic;
+            changed = true;
+        }
+
+        var clips = importer.defaultClipAnimations;
+        foreach (var clip in clips)
+        {
+            bool loop = clip.name == "idle" || clip.name == "walk";
+            if (clip.loopTime != loop)
+            {
+                clip.loopTime = loop;
+                changed = true;
+            }
+        }
+
+        if (changed)
+        {
+            importer.clipAnimations = clips;
+            importer.SaveAndReimport();
+            Debug.Log("IMPORT FIXED " + path);
+        }
     }
 
-    static void Replace(GameObject root, string fbx, float height, string defaultState, params string[] clipNames)
+    static AnimatorController BuildController(string path, string fbx, params string[] states)
+    {
+        if (!Directory.Exists("Assets/Animators")) AssetDatabase.CreateFolder("Assets", "Animators");
+        if (File.Exists(path)) AssetDatabase.DeleteAsset(path);
+
+        var controller = AnimatorController.CreateAnimatorControllerAtPath(path);
+        var clips = LoadClips(fbx);
+        AnimatorState first = null;
+
+        foreach (var name in states)
+        {
+            var clip = clips.Find(c => c.name == name);
+            if (clip == null)
+            {
+                Debug.LogWarning("Нет клипа " + name + " в " + fbx);
+                continue;
+            }
+            var state = controller.AddMotion(clip) as AnimatorState;
+            if (first == null) first = state;
+        }
+
+        if (first != null) controller.layers[0].stateMachine.defaultState = first;
+        AssetDatabase.SaveAssets();
+        return controller;
+    }
+
+    static List<AnimationClip> LoadClips(string fbx)
+    {
+        var result = new List<AnimationClip>();
+        foreach (var asset in AssetDatabase.LoadAllAssetsAtPath(fbx))
+        {
+            var clip = asset as AnimationClip;
+            if (clip != null && !clip.name.StartsWith("__preview__")) result.Add(clip);
+        }
+        return result;
+    }
+
+    static void Replace(GameObject root, string fbx, float height, AnimatorController controller, string defaultState)
     {
         for (int i = root.transform.childCount - 1; i >= 0; i--)
         {
@@ -79,45 +143,15 @@ public static class CharacterSetup
         bounds = Bounds(model);
         if (bounds.size.y > 0.001f) model.transform.position += Vector3.up * (root.transform.position.y - bounds.min.y);
 
-        SetupAnimation(model, fbx);
+        var animator = model.GetComponentInChildren<Animator>();
+        if (animator == null) animator = model.AddComponent<Animator>();
+        animator.runtimeAnimatorController = controller;
+        animator.applyRootMotion = false;
+        animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
 
         var anim = root.GetComponent<CharacterAnim>();
         if (anim == null) anim = root.AddComponent<CharacterAnim>();
         anim.defaultState = defaultState;
-        anim.clips = PickClips(fbx, clipNames);
-    }
-
-    // Берём только нужные клипы, чтобы не тащить в сцену все тридцать.
-    static AnimationClip[] PickClips(string fbx, string[] names)
-    {
-        var all = LoadClips(fbx);
-        var result = new List<AnimationClip>();
-        foreach (var name in names)
-        {
-            var clip = all.Find(c => c.name == name);
-            if (clip == null) Debug.LogWarning("Нет клипа " + name + " в " + fbx);
-            else result.Add(clip);
-        }
-        return result.ToArray();
-    }
-
-    // Компонент Animation в сцену не сохраняется (префаб-инстанс), поэтому
-    // просто убираем Animator, а клипы отдаём CharacterAnim ссылками.
-    static void SetupAnimation(GameObject model, string fbx)
-    {
-        var animator = model.GetComponentInChildren<Animator>();
-        if (animator != null) Object.DestroyImmediate(animator);
-    }
-
-    static List<AnimationClip> LoadClips(string fbx)
-    {
-        var result = new List<AnimationClip>();
-        foreach (var asset in AssetDatabase.LoadAllAssetsAtPath(fbx))
-        {
-            var clip = asset as AnimationClip;
-            if (clip != null && !clip.name.StartsWith("__preview__")) result.Add(clip);
-        }
-        return result;
     }
 
     static Bounds Bounds(GameObject go)
