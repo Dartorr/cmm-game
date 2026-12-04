@@ -1,31 +1,61 @@
 using UnityEngine;
 
-// Управляет анимациями персонажа: idle / walk / jump.
+// Проигрывает анимации персонажа: idle / walk / jump.
+// Клипы приходят ссылками из редактора, а компонент Animation собирается
+// в рантайме — так модель не зависит от того, что успел сгенерировать импортер.
 public class CharacterAnim : MonoBehaviour
 {
+    public string defaultState = "idle";
+    public AnimationClip[] clips;
+
+    Animation legacy;
     Animator animator;
     string current;
 
     void Awake()
     {
+        legacy = GetComponentInChildren<Animation>();
         animator = GetComponentInChildren<Animator>();
-        if (animator != null) animator.applyRootMotion = false;
+
+        if (animator != null)
+        {
+            animator.applyRootMotion = false;
+            return;
+        }
+
+        if (legacy == null && clips != null && clips.Length > 0)
+        {
+            var target = transform.childCount > 0 ? transform.GetChild(0) : transform;
+            legacy = target.gameObject.AddComponent<Animation>();
+
+            foreach (var clip in clips)
+            {
+                if (clip == null) continue;
+                clip.wrapMode = (clip.name == "idle" || clip.name == "walk") ? WrapMode.Loop : WrapMode.Clamp;
+                legacy.AddClip(clip, clip.name);
+            }
+
+            legacy.playAutomatically = false;
+            legacy.cullingType = AnimationCullingType.AlwaysAnimate;
+        }
+    }
+
+    void Start()
+    {
+        if (!string.IsNullOrEmpty(defaultState)) Play(defaultState);
     }
 
     public void Play(string state)
     {
-        if (animator == null || current == state) return;
+        if (current == state) return;
         current = state;
-        animator.Play(state, 0, 0f);
-    }
 
-    // Страховка: если клип не зациклен, перезапускаем его сами.
-    void Update()
-    {
-        if (animator == null || current == null) return;
-        if (current != "idle" && current != "walk" && current != "run") return;
+        if (legacy != null)
+        {
+            if (legacy.GetClip(state) != null) legacy.CrossFade(state, 0.1f);
+            return;
+        }
 
-        var info = animator.GetCurrentAnimatorStateInfo(0);
-        if (info.normalizedTime >= 1f) animator.Play(current, 0, 0f);
+        if (animator != null) animator.Play(state, 0, 0f);
     }
 }
