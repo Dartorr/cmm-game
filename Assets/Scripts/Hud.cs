@@ -12,7 +12,6 @@ public class Hud : MonoBehaviour
 
     Text hint;
     Text quest;
-    Text jumpDebug;
     Text journalText;
     GameObject journalPanel;
     GameObject pausePanel;
@@ -35,15 +34,6 @@ public class Hud : MonoBehaviour
         quest.horizontalOverflow = HorizontalWrapMode.Wrap;
         quest.rectTransform.sizeDelta = new Vector2(700f, 120f);
 
-        // отладочный индикатор прыжка, потом уберём
-        jumpDebug = MakeText("JumpDebug", root, 18, TextAnchor.LowerLeft);
-        jumpDebug.rectTransform.anchorMin = new Vector2(0f, 0f);
-        jumpDebug.rectTransform.anchorMax = new Vector2(0f, 0f);
-        jumpDebug.rectTransform.pivot = new Vector2(0f, 0f);
-        jumpDebug.rectTransform.anchoredPosition = new Vector2(20f, 20f);
-        jumpDebug.color = new Color(1f, 0.9f, 0.4f);
-        jumpDebug.horizontalOverflow = HorizontalWrapMode.Overflow;
-
         // подсказка взаимодействия — сверху по центру
         hint = MakeText("Hint", root, 24, TextAnchor.UpperCenter);
         hint.rectTransform.anchorMin = new Vector2(0f, 1f);
@@ -60,11 +50,6 @@ public class Hud : MonoBehaviour
     void Update()
     {
         if (quest != null) quest.text = trackerOn ? Game.QuestText() : "";
-
-        if (jumpDebug != null && Player.I != null)
-        {
-            jumpDebug.text = Player.I.CanJump ? "Прыжок: МОЖНО" : "Прыжок: нельзя";
-        }
 
         if (journalOpen && journalText != null) journalText.text = Game.JournalText();
 

@@ -1,6 +1,7 @@
 using UnityEngine;
 
-// Калитка на дороге к башне. Открывается после сдачи фонаря.
+// Калитка на дороге к башне. Открывается после сдачи фонаря: створка
+// поворачивается на -120 градусов, коллайдер перестаёт мешать.
 public class Gate : MonoBehaviour
 {
     static Gate instance;
@@ -21,6 +22,10 @@ public class Gate : MonoBehaviour
     {
         var box = GetComponent<BoxCollider>();
         if (box != null) box.enabled = false;
-        transform.position += Vector3.up * 3.5f;
+
+        // Створка — дочерний объект gate, если он есть; иначе крутим весь объект.
+        var leaf = transform.Find("gate");
+        var target = leaf != null ? leaf : transform;
+        target.Rotate(0f, -120f, 0f, Space.World);
     }
 }
