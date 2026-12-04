@@ -290,7 +290,7 @@ public class Bootstrap : MonoBehaviour
         portal.transform.position = new Vector3(32.5f, 2.7f, 12f);
         portal.transform.localScale = new Vector3(5f, 5f, 0.06f);
         var portalCollider = portal.GetComponent<Collider>();
-        if (portalCollider != null) portalCollider.enabled = false;
+        if (portalCollider != null) portalCollider.enabled = true;
         portal.GetComponent<Renderer>().sharedMaterial = TransparentMat(new Color(0.25f, 0.55f, 1f, 0.45f));
         portal.AddComponent<Portal>();
 
@@ -335,13 +335,7 @@ public class Bootstrap : MonoBehaviour
         var puzzle = puzzleGo.AddComponent<CupPuzzle>();
         puzzle.cups = cups;
 
-        // арка на второй уровень
-        var arch = new GameObject("ArchZone");
-        arch.transform.position = new Vector3(32.5f, 2.5f, 12f);
-        var archBox = arch.AddComponent<BoxCollider>();
-        archBox.size = new Vector3(5f, 5f, 2f);
-        archBox.isTrigger = true;
-        arch.AddComponent<ArchZone>();
+        // переход на второй уровень ловит сам портал, отдельная зона больше не нужна
 
         if (Application.isPlaying) Dialogue.Ensure();
 
