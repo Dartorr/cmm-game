@@ -40,3 +40,8 @@ crashlytics-build.properties
 *.aab
 *.unitypackage
 *.app
+
+# Архивы сборок
+*.rar
+*.zip
+*.7z
