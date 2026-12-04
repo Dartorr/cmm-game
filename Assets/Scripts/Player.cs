@@ -36,10 +36,17 @@ public class Player : MonoBehaviour
     float stepTimer;
     float moving01;
 
+    // Готовые клипы анимации, если модель их содержит.
+    CharacterAnim anim;
+
+    // В воздухе ли игрок: по этому флагу выбирается клип прыжка.
+    public bool Airborne { get; private set; }
+
     void Awake()
     {
         I = this;
         cc = GetComponent<CharacterController>();
+        anim = GetComponent<CharacterAnim>();
     }
 
     void Start()
@@ -94,9 +101,17 @@ public class Player : MonoBehaviour
         moving01 = move.magnitude * (speed / runSpeed);
     }
 
-    // Минимальная анимация: модель подпрыгивает и переваливается из стороны в сторону.
+    // Анимация: либо готовые клипы, либо простое покачивание, если клипов нет.
     void Animate()
     {
+        if (anim != null)
+        {
+            if (Airborne) anim.Play("jump");
+            else if (moving01 > 0.1f) anim.Play("walk");
+            else anim.Play("idle");
+            return;
+        }
+
         if (model == null) return;
 
         float amount = Mathf.Clamp01(moving01 * 1.5f);
@@ -133,6 +148,7 @@ public class Player : MonoBehaviour
     void MoveVertical()
     {
         bool onGround = OnGround();
+        Airborne = !onGround;
 
         if (onGround)
         {
