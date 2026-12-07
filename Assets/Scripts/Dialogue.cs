@@ -143,52 +143,46 @@ public class Dialogue : MonoBehaviour
     {
         if (panel != null) return;
 
-        var canvasGo = new GameObject("DialogueCanvas");
-        canvasGo.transform.SetParent(transform, false);
-        var canvas = canvasGo.AddComponent<Canvas>();
-        canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-        canvas.sortingOrder = 10;
-        canvasGo.AddComponent<CanvasScaler>().uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-        canvasGo.AddComponent<GraphicRaycaster>();
+        var canvas = UiSprites.Canvas("DialogueCanvas", transform, 10);
 
         panel = new GameObject("Panel");
-        panel.transform.SetParent(canvasGo.transform, false);
+        panel.transform.SetParent(canvas.transform, false);
         UiSprites.Picture(panel, "dialog-panel", Color.white);
 
+        // панель во всю ширину снизу; отступы по краям оставляют орнамент видимым
         var rect = panel.GetComponent<RectTransform>();
         rect.anchorMin = new Vector2(0f, 0f);
         rect.anchorMax = new Vector2(1f, 0f);
         rect.pivot = new Vector2(0.5f, 0f);
-        rect.sizeDelta = new Vector2(-40f, 300f);
-        rect.anchoredPosition = new Vector2(0f, 18f);
+        rect.sizeDelta = new Vector2(-180f, 380f);
+        rect.anchoredPosition = new Vector2(0f, 24f);
 
-        speakerText = MakeText(panel.transform, 24, TextAnchor.UpperLeft, UiSprites.Teal);
+        speakerText = MakeText(panel.transform, 30, TextAnchor.UpperLeft, UiSprites.Teal);
         speakerText.rectTransform.anchorMin = new Vector2(0f, 1f);
         speakerText.rectTransform.anchorMax = new Vector2(1f, 1f);
-        speakerText.rectTransform.pivot = new Vector2(0f, 1f);
-        speakerText.rectTransform.sizeDelta = new Vector2(-180f, 32f);
-        speakerText.rectTransform.anchoredPosition = new Vector2(92f, -28f);
+        speakerText.rectTransform.pivot = new Vector2(0.5f, 1f);
+        speakerText.rectTransform.offsetMin = new Vector2(170f, 0f);
+        speakerText.rectTransform.offsetMax = new Vector2(-170f, 0f);
+        speakerText.rectTransform.sizeDelta = new Vector2(-340f, 44f);
+        speakerText.rectTransform.anchoredPosition = new Vector2(0f, -28f);
 
-        bodyText = MakeText(panel.transform, 22, TextAnchor.UpperLeft, UiSprites.Ink);
-        bodyText.rectTransform.anchorMin = Vector2.zero;
-        bodyText.rectTransform.anchorMax = Vector2.one;
-        bodyText.rectTransform.offsetMin = new Vector2(92f, 96f);
-        bodyText.rectTransform.offsetMax = new Vector2(-92f, -66f);
+        bodyText = MakeText(panel.transform, 26, TextAnchor.UpperLeft, UiSprites.Ink);
+        UiSprites.Stretch(bodyText.rectTransform, 170f, 170f, 170f, 96f);
 
-        optionsText = MakeText(panel.transform, 22, TextAnchor.LowerLeft, UiSprites.InkSoft);
+        optionsText = MakeText(panel.transform, 26, TextAnchor.LowerLeft, UiSprites.InkSoft);
         optionsText.rectTransform.anchorMin = new Vector2(0f, 0f);
         optionsText.rectTransform.anchorMax = new Vector2(1f, 0f);
-        optionsText.rectTransform.pivot = new Vector2(0f, 0f);
-        optionsText.rectTransform.sizeDelta = new Vector2(-184f, 76f);
-        optionsText.rectTransform.anchoredPosition = new Vector2(92f, 30f);
-        // подсказка по управлению диалогом
-        var hint = MakeText(panel.transform, 16, TextAnchor.LowerRight, new Color(0.45f, 0.36f, 0.26f));
+        optionsText.rectTransform.pivot = new Vector2(0.5f, 0f);
+        optionsText.rectTransform.sizeDelta = new Vector2(-340f, 120f);
+        optionsText.rectTransform.anchoredPosition = new Vector2(0f, 44f);
+
+        var hint = MakeText(panel.transform, 18, TextAnchor.LowerCenter, new Color(0.46f, 0.37f, 0.27f));
         hint.text = "Пробел — продолжить   ·   цифры 1–4 или клик — выбор ответа   ·   Esc — закрыть";
         hint.rectTransform.anchorMin = new Vector2(0f, 0f);
         hint.rectTransform.anchorMax = new Vector2(1f, 0f);
         hint.rectTransform.pivot = new Vector2(0.5f, 0f);
-        hint.rectTransform.sizeDelta = new Vector2(-184f, 24f);
-        hint.rectTransform.anchoredPosition = new Vector2(0f, 8f);
+        hint.rectTransform.sizeDelta = new Vector2(-340f, 28f);
+        hint.rectTransform.anchoredPosition = new Vector2(0f, 10f);
 
         panel.SetActive(false);
     }
@@ -204,6 +198,8 @@ public class Dialogue : MonoBehaviour
         text.color = color;
         text.horizontalOverflow = HorizontalWrapMode.Wrap;
         text.verticalOverflow = VerticalWrapMode.Overflow;
+        text.lineSpacing = 1.1f;
+        text.raycastTarget = false;
         return text;
     }
 

@@ -499,23 +499,14 @@ public class Bootstrap : MonoBehaviour
     {
         if (canvas == null)
         {
-            var go = new GameObject("Canvas");
-            canvas = go.AddComponent<Canvas>();
-            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-            go.AddComponent<CanvasScaler>().uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            go.AddComponent<GraphicRaycaster>();
+            canvas = UiSprites.Canvas("Canvas", null, 0);
             EnsureEventSystem();
         }
 
-        var obj = new GameObject(name);
-        obj.transform.SetParent(canvas.transform, false);
-        var label = obj.AddComponent<Text>();
-        label.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        var label = UiSprites.Label(canvas.transform, name, size, anchor, Color.white);
         label.text = text;
-        label.fontSize = size;
-        label.alignment = anchor;
-        label.color = Color.white;
         label.horizontalOverflow = HorizontalWrapMode.Overflow;
+
         var rect = label.rectTransform;
         rect.anchorMin = new Vector2(0f, 1f);
         rect.anchorMax = new Vector2(1f, 1f);

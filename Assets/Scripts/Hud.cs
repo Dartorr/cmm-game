@@ -28,39 +28,27 @@ public class Hud : MonoBehaviour
         var root = Bootstrap.UIRoot();
         Bootstrap.EnsureEventSystem();
 
-        // панель задания — лист пергамента
-        var questGo = new GameObject("QuestPanel");
-        questGo.transform.SetParent(root, false);
-        UiSprites.Picture(questGo, "panel-button", Color.white);
+        // панель задания слева сверху
+        var questGo = UiSprites.Card(root, "QuestPanel", "panel-button", new Vector2(520f, 132f), Vector2.zero);
         var questRect = questGo.GetComponent<RectTransform>();
         questRect.anchorMin = new Vector2(0f, 1f);
         questRect.anchorMax = new Vector2(0f, 1f);
         questRect.pivot = new Vector2(0f, 1f);
-        questRect.sizeDelta = new Vector2(560f, 116f);
-        questRect.anchoredPosition = new Vector2(18f, -16f);
+        questRect.anchoredPosition = new Vector2(24f, -24f);
 
-        quest = Text("Quest", questGo.transform, 21, TextAnchor.MiddleLeft, UiSprites.Ink);
-        quest.rectTransform.anchorMin = Vector2.zero;
-        quest.rectTransform.anchorMax = Vector2.one;
-        quest.rectTransform.offsetMin = new Vector2(46f, 16f);
-        quest.rectTransform.offsetMax = new Vector2(-46f, -16f);
+        quest = UiSprites.Label(questGo.transform, "Quest", 24, TextAnchor.MiddleLeft, UiSprites.Ink);
+        UiSprites.Stretch(quest.rectTransform, 96f, 24f, 96f, 24f);
 
-        // подсказка взаимодействия — тёмная пилюля сверху по центру
-        var hintGo = new GameObject("HintPanel");
-        hintGo.transform.SetParent(root, false);
-        UiSprites.Picture(hintGo, "hint-pill", Color.white);
+        // подсказка взаимодействия по центру сверху
+        var hintGo = UiSprites.Card(root, "HintPanel", "hint-pill", new Vector2(780f, 112f), Vector2.zero);
         var hintRect = hintGo.GetComponent<RectTransform>();
         hintRect.anchorMin = new Vector2(0.5f, 1f);
         hintRect.anchorMax = new Vector2(0.5f, 1f);
         hintRect.pivot = new Vector2(0.5f, 1f);
-        hintRect.sizeDelta = new Vector2(520f, 92f);
-        hintRect.anchoredPosition = new Vector2(0f, -14f);
+        hintRect.anchoredPosition = new Vector2(0f, -24f);
 
-        hint = Text("Hint", hintGo.transform, 23, TextAnchor.MiddleCenter, UiSprites.Cream);
-        hint.rectTransform.anchorMin = Vector2.zero;
-        hint.rectTransform.anchorMax = Vector2.one;
-        hint.rectTransform.offsetMin = new Vector2(44f, 14f);
-        hint.rectTransform.offsetMax = new Vector2(-44f, -14f);
+        hint = UiSprites.Label(hintGo.transform, "Hint", 26, TextAnchor.MiddleCenter, UiSprites.Cream);
+        UiSprites.Stretch(hint.rectTransform, 120f, 20f, 120f, 20f);
 
         BuildJournal(root);
         BuildPause(root);
@@ -114,23 +102,14 @@ public class Hud : MonoBehaviour
 
     void BuildJournal(Transform root)
     {
-        journalPanel = new GameObject("Journal");
-        journalPanel.transform.SetParent(root, false);
-        UiSprites.Picture(journalPanel, "dialog-panel", Color.white);
+        journalPanel = UiSprites.Card(root, "Journal", "dialog-panel", new Vector2(1280f, 780f), Vector2.zero);
 
-        var rect = journalPanel.GetComponent<RectTransform>();
-        rect.anchorMin = new Vector2(0.5f, 0.5f);
-        rect.anchorMax = new Vector2(0.5f, 0.5f);
-        rect.pivot = new Vector2(0.5f, 0.5f);
-        rect.sizeDelta = new Vector2(880f, 420f);
-        rect.anchoredPosition = Vector2.zero;
+        var title = UiSprites.Label(journalPanel.transform, "Title", 30, TextAnchor.UpperCenter, UiSprites.Teal);
+        title.text = "ЖУРНАЛ ЗАДАНИЙ";
+        UiSprites.Stretch(title.rectTransform, 180f, 716f, 180f, 0f);
 
-        journalText = Text("JournalText", journalPanel.transform, 22, TextAnchor.UpperLeft, UiSprites.Ink);
-        var journalRect = journalText.rectTransform;
-        journalRect.anchorMin = Vector2.zero;
-        journalRect.anchorMax = Vector2.one;
-        journalRect.offsetMin = new Vector2(110f, 46f);
-        journalRect.offsetMax = new Vector2(-110f, -46f);
+        journalText = UiSprites.Label(journalPanel.transform, "JournalText", 26, TextAnchor.UpperLeft, UiSprites.Ink);
+        UiSprites.Stretch(journalText.rectTransform, 170f, 70f, 170f, 120f);
 
         journalText.text = Game.JournalText();
         journalPanel.SetActive(false);
@@ -138,78 +117,20 @@ public class Hud : MonoBehaviour
 
     void BuildPause(Transform root)
     {
-        pausePanel = new GameObject("Pause");
-        pausePanel.transform.SetParent(root, false);
-        UiSprites.Picture(pausePanel, "panel-button", Color.white);
+        pausePanel = UiSprites.Card(root, "Pause", "panel-button", new Vector2(720f, 620f), Vector2.zero);
 
-        var rect = pausePanel.GetComponent<RectTransform>();
-        rect.anchorMin = new Vector2(0.5f, 0.5f);
-        rect.anchorMax = new Vector2(0.5f, 0.5f);
-        rect.pivot = new Vector2(0.5f, 0.5f);
-        rect.sizeDelta = new Vector2(460f, 330f);
-        rect.anchoredPosition = Vector2.zero;
-
-        var title = Text("PauseTitle", pausePanel.transform, 30, TextAnchor.UpperCenter, UiSprites.Teal);
+        var title = UiSprites.Label(pausePanel.transform, "PauseTitle", 40, TextAnchor.UpperCenter, UiSprites.Teal);
         title.text = "ПАУЗА";
-        title.rectTransform.anchorMin = new Vector2(0f, 1f);
-        title.rectTransform.anchorMax = new Vector2(1f, 1f);
-        title.rectTransform.pivot = new Vector2(0.5f, 1f);
-        title.rectTransform.sizeDelta = new Vector2(-40f, 44f);
-        title.rectTransform.anchoredPosition = new Vector2(0f, -18f);
+        UiSprites.Stretch(title.rectTransform, 120f, 552f, 120f, 0f);
 
-        MakeButton(pausePanel.transform, "Продолжить", new Vector2(0f, 34f), TogglePause);
-        MakeButton(pausePanel.transform, "Управление", new Vector2(0f, -26f), Controls.Show);
-        MakeButton(pausePanel.transform, "В главное меню", new Vector2(0f, -86f), () =>
+        UiSprites.Button(pausePanel.transform, "Продолжить", new Vector2(460f, 92f), new Vector2(0f, 80f), TogglePause);
+        UiSprites.Button(pausePanel.transform, "Управление", new Vector2(460f, 92f), new Vector2(0f, -30f), Controls.Show);
+        UiSprites.Button(pausePanel.transform, "В главное меню", new Vector2(460f, 92f), new Vector2(0f, -140f), () =>
         {
             Time.timeScale = 1f;
             Loading.Load("MainMenu");
         });
 
         pausePanel.SetActive(false);
-    }
-
-    // ---------- помощники ----------
-
-    static Text Text(string name, Transform parent, int size, TextAnchor anchor, Color color)
-    {
-        var go = new GameObject(name);
-        go.transform.SetParent(parent, false);
-        var text = go.AddComponent<Text>();
-        text.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-        text.fontSize = size;
-        text.alignment = anchor;
-        text.color = color;
-        text.horizontalOverflow = HorizontalWrapMode.Wrap;
-        text.verticalOverflow = VerticalWrapMode.Overflow;
-        return text;
-    }
-
-    static void MakeButton(Transform parent, string label, Vector2 position, UnityAction action)
-    {
-        var go = new GameObject("Button " + label);
-        go.transform.SetParent(parent, false);
-        UiSprites.Picture(go, "panel-button", Color.white);
-
-        var image = go.GetComponent<Image>();
-        var rect = image.rectTransform;
-        rect.anchorMin = new Vector2(0.5f, 0.5f);
-        rect.anchorMax = new Vector2(0.5f, 0.5f);
-        rect.pivot = new Vector2(0.5f, 0.5f);
-        rect.sizeDelta = new Vector2(330f, 52f);
-        rect.anchoredPosition = position;
-
-        var button = go.AddComponent<Button>();
-        button.onClick.AddListener(action);
-        var colors = button.colors;
-        colors.highlightedColor = new Color(1f, 0.86f, 0.8f);
-        colors.pressedColor = new Color(0.95f, 0.78f, 0.7f);
-        button.colors = colors;
-
-        var text = Text("Label", go.transform, 23, TextAnchor.MiddleCenter, UiSprites.Ink);
-        text.text = label;
-        text.rectTransform.anchorMin = Vector2.zero;
-        text.rectTransform.anchorMax = Vector2.one;
-        text.rectTransform.offsetMin = new Vector2(40f, 4f);
-        text.rectTransform.offsetMax = new Vector2(-40f, -4f);
     }
 }

@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -28,39 +27,12 @@ public class Toast : MonoBehaviour
 
     void Build()
     {
-        var canvasGo = new GameObject("ToastCanvas");
-        canvasGo.transform.SetParent(transform, false);
-        var canvas = canvasGo.AddComponent<Canvas>();
-        canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-        canvas.sortingOrder = 40;
-        canvasGo.AddComponent<CanvasScaler>().uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-        canvasGo.AddComponent<GraphicRaycaster>();
+        var canvas = UiSprites.Canvas("ToastCanvas", transform, 40);
 
-        panel = new GameObject("Panel");
-        panel.transform.SetParent(canvasGo.transform, false);
-        UiSprites.Picture(panel, "hint-pill", Color.white);
+        panel = UiSprites.Card(canvas.transform, "Panel", "hint-pill", new Vector2(1000f, 128f), new Vector2(0f, 210f));
 
-        var rect = panel.GetComponent<RectTransform>();
-        rect.anchorMin = new Vector2(0.5f, 0.5f);
-        rect.anchorMax = new Vector2(0.5f, 0.5f);
-        rect.pivot = new Vector2(0.5f, 0.5f);
-        rect.sizeDelta = new Vector2(620f, 110f);
-        rect.anchoredPosition = new Vector2(0f, 130f);
-
-        var labelGo = new GameObject("Label");
-        labelGo.transform.SetParent(panel.transform, false);
-        label = labelGo.AddComponent<Text>();
-        label.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-        label.fontSize = 24;
-        label.alignment = TextAnchor.MiddleCenter;
-        label.color = UiSprites.Cream;
-        label.horizontalOverflow = HorizontalWrapMode.Wrap;
-
-        var labelRect = label.rectTransform;
-        labelRect.anchorMin = Vector2.zero;
-        labelRect.anchorMax = Vector2.one;
-        labelRect.offsetMin = new Vector2(40f, 12f);
-        labelRect.offsetMax = new Vector2(-40f, -12f);
+        label = UiSprites.Label(panel.transform, "Label", 28, TextAnchor.MiddleCenter, UiSprites.Cream);
+        UiSprites.Stretch(label.rectTransform, 150f, 22f, 150f, 22f);
 
         panel.SetActive(false);
     }

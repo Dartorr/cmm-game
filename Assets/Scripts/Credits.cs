@@ -18,16 +18,10 @@ public class Credits : MonoBehaviour
 
     void Build()
     {
-        var canvasGo = new GameObject("CreditsCanvas");
-        canvasGo.transform.SetParent(transform, false);
-        var canvas = canvasGo.AddComponent<Canvas>();
-        canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-        canvas.sortingOrder = 20;
-        canvasGo.AddComponent<CanvasScaler>().uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-        canvasGo.AddComponent<GraphicRaycaster>();
+        var canvas = UiSprites.Canvas("CreditsCanvas", transform, 20);
 
         var image = new GameObject("Black").AddComponent<Image>();
-        image.transform.SetParent(canvasGo.transform, false);
+        image.transform.SetParent(canvas.transform, false);
         image.color = new Color(0f, 0f, 0f, 0.92f);
         var rect = image.rectTransform;
         rect.anchorMin = Vector2.zero;
@@ -39,7 +33,7 @@ public class Credits : MonoBehaviour
         labelGo.transform.SetParent(image.transform, false);
         text = labelGo.AddComponent<Text>();
         text.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-        text.fontSize = 30;
+        text.fontSize = 44;
         text.alignment = TextAnchor.MiddleCenter;
         text.color = Color.white;
         text.text = "\n\nКНИГА ПУТИ\n\n\nДар нельзя забрать.\nЕго несут, когда помогают другим.\n\n\nСпасибо за игру.\n\n\nEsc — в главное меню";

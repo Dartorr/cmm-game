@@ -1,6 +1,4 @@
 using UnityEngine;
-using UnityEngine.Events;
-using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 // Предыстория после «Новая игра»: три разворота книги от лица Старца.
@@ -100,71 +98,38 @@ public class Intro : MonoBehaviour
 
     void Build()
     {
-        var canvasGo = new GameObject("IntroCanvas");
-        canvasGo.transform.SetParent(transform, false);
-        var canvas = canvasGo.AddComponent<Canvas>();
-        canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-        canvas.sortingOrder = 55;
-        canvasGo.AddComponent<CanvasScaler>().uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-        canvasGo.AddComponent<GraphicRaycaster>();
+        var canvas = UiSprites.Canvas("IntroCanvas", transform, 55);
 
-        panel = new GameObject("Panel");
-        panel.transform.SetParent(canvasGo.transform, false);
-        UiSprites.Picture(panel, "book-spread", Color.white);
+        // затемнение на весь экран, чтобы меню не просвечивало
+        var backdrop = new GameObject("Backdrop");
+        backdrop.transform.SetParent(canvas.transform, false);
+        var dark = backdrop.AddComponent<Image>();
+        dark.color = new Color(0.05f, 0.04f, 0.06f, 0.92f);
+        UiSprites.Stretch(dark.rectTransform, 0f, 0f, 0f, 0f);
 
-        var rect = panel.GetComponent<RectTransform>();
-        rect.anchorMin = Vector2.zero;
-        rect.anchorMax = Vector2.one;
-        rect.offsetMin = new Vector2(60f, 60f);
-        rect.offsetMax = new Vector2(-60f, -60f);
+        panel = UiSprites.Card(canvas.transform, "Book", "book-spread", new Vector2(1720f, 980f), Vector2.zero);
 
-        leftPage = Page("Left", new Vector2(0.06f, 0.16f), new Vector2(0.48f, 0.86f));
-        rightPage = Page("Right", new Vector2(0.52f, 0.16f), new Vector2(0.94f, 0.86f));
+        leftPage = UiSprites.Label(panel.transform, "Left", 28, TextAnchor.UpperLeft, UiSprites.Ink);
+        leftPage.rectTransform.anchorMin = new Vector2(0.10f, 0.24f);
+        leftPage.rectTransform.anchorMax = new Vector2(0.47f, 0.80f);
+        leftPage.rectTransform.offsetMin = Vector2.zero;
+        leftPage.rectTransform.offsetMax = Vector2.zero;
 
-        var button = new GameObject("Next");
-        button.transform.SetParent(panel.transform, false);
-        UiSprites.Picture(button, "panel-button", Color.white);
+        rightPage = UiSprites.Label(panel.transform, "Right", 28, TextAnchor.UpperLeft, UiSprites.Ink);
+        rightPage.rectTransform.anchorMin = new Vector2(0.53f, 0.24f);
+        rightPage.rectTransform.anchorMax = new Vector2(0.90f, 0.80f);
+        rightPage.rectTransform.offsetMin = Vector2.zero;
+        rightPage.rectTransform.offsetMax = Vector2.zero;
+
+        var button = UiSprites.Button(panel.transform, "Далее", new Vector2(400f, 84f), Vector2.zero, Next, 28);
         var buttonRect = button.GetComponent<RectTransform>();
-        buttonRect.anchorMin = new Vector2(0.58f, 0.02f);
-        buttonRect.anchorMax = new Vector2(0.92f, 0.13f);
-        buttonRect.offsetMin = Vector2.zero;
-        buttonRect.offsetMax = Vector2.zero;
+        buttonRect.anchorMin = new Vector2(0.60f, 0.08f);
+        buttonRect.anchorMax = new Vector2(0.60f, 0.08f);
+        buttonRect.pivot = new Vector2(0.5f, 0.5f);
+        buttonRect.anchoredPosition = Vector2.zero;
 
-        var click = button.AddComponent<Button>();
-        click.onClick.AddListener(new UnityAction(Next));
-
-        buttonLabel = Text(button.transform, 26, TextAnchor.MiddleCenter, UiSprites.Teal);
-        buttonLabel.text = "Далее";
-        buttonLabel.rectTransform.anchorMin = Vector2.zero;
-        buttonLabel.rectTransform.anchorMax = Vector2.one;
-        buttonLabel.rectTransform.offsetMin = Vector2.zero;
-        buttonLabel.rectTransform.offsetMax = Vector2.zero;
+        buttonLabel = button.GetComponentInChildren<Text>();
 
         panel.SetActive(false);
-    }
-
-    Text Page(string name, Vector2 min, Vector2 max)
-    {
-        var text = Text(panel.transform, 22, TextAnchor.UpperLeft, UiSprites.Ink);
-        text.gameObject.name = name;
-        text.rectTransform.anchorMin = min;
-        text.rectTransform.anchorMax = max;
-        text.rectTransform.offsetMin = Vector2.zero;
-        text.rectTransform.offsetMax = Vector2.zero;
-        return text;
-    }
-
-    static Text Text(Transform parent, int size, TextAnchor anchor, Color color)
-    {
-        var go = new GameObject("Text");
-        go.transform.SetParent(parent, false);
-        var text = go.AddComponent<Text>();
-        text.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-        text.fontSize = size;
-        text.alignment = anchor;
-        text.color = color;
-        text.horizontalOverflow = HorizontalWrapMode.Wrap;
-        text.verticalOverflow = VerticalWrapMode.Overflow;
-        return text;
     }
 }

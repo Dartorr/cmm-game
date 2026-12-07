@@ -27,31 +27,20 @@ public class Loading : MonoBehaviour
 
     void Build()
     {
-        var canvasGo = new GameObject("LoadingCanvas");
-        canvasGo.transform.SetParent(transform, false);
-
-        var canvas = canvasGo.AddComponent<Canvas>();
-        canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-        canvas.sortingOrder = 50;
-        canvasGo.AddComponent<CanvasScaler>().uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-        canvasGo.AddComponent<GraphicRaycaster>();
+        var canvas = UiSprites.Canvas("LoadingCanvas", transform, 50);
 
         var background = new GameObject("Background");
-        background.transform.SetParent(canvasGo.transform, false);
+        background.transform.SetParent(canvas.transform, false);
         var image = background.AddComponent<Image>();
         image.color = new Color(0.03f, 0.04f, 0.06f, 1f);
-        var rect = image.rectTransform;
-        rect.anchorMin = Vector2.zero;
-        rect.anchorMax = Vector2.one;
-        rect.offsetMin = Vector2.zero;
-        rect.offsetMax = Vector2.zero;
+        UiSprites.Stretch(image.rectTransform, 0f, 0f, 0f, 0f);
 
         var labelGo = new GameObject("Label");
         labelGo.transform.SetParent(background.transform, false);
         label = labelGo.AddComponent<Text>();
         label.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
         label.text = "Книга пути\nЗагрузка...";
-        label.fontSize = 30;
+        label.fontSize = 44;
         label.alignment = TextAnchor.MiddleCenter;
         label.color = new Color(0.9f, 0.88f, 0.8f);
 

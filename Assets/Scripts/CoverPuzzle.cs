@@ -9,6 +9,7 @@ public class CoverPuzzle : MonoBehaviour
     public static bool IsOpen { get { return I != null && I.open; } }
 
     const int size = 3;
+    const float tileSize = 190f;
 
     GameObject panel;
     readonly Image[] tiles = new Image[size * size];
@@ -44,6 +45,7 @@ public class CoverPuzzle : MonoBehaviour
         Cursor.lockState = CursorLockMode.None;
         Cursor.visible = true;
         panel.SetActive(true);
+        Bootstrap.EnsureEventSystem();
         Shuffle();
     }
 
@@ -55,7 +57,6 @@ public class CoverPuzzle : MonoBehaviour
         Cursor.visible = false;
     }
 
-    // Перемешиваем так, чтобы пазл не оказался собран сразу.
     void Shuffle()
     {
         bool anyTurned = false;
@@ -96,40 +97,28 @@ public class CoverPuzzle : MonoBehaviour
 
     void Build()
     {
-        var canvasGo = new GameObject("PuzzleCanvas");
-        canvasGo.transform.SetParent(transform, false);
-        var canvas = canvasGo.AddComponent<Canvas>();
-        canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-        canvas.sortingOrder = 45;
-        canvasGo.AddComponent<CanvasScaler>().uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-        canvasGo.AddComponent<GraphicRaycaster>();
+        var canvas = UiSprites.Canvas("PuzzleCanvas", transform, 45);
 
-        panel = new GameObject("Panel");
-        panel.transform.SetParent(canvasGo.transform, false);
-        UiSprites.Picture(panel, "dialog-panel", Color.white);
+        // затемнение, чтобы сцена не мешала
+        var backdrop = new GameObject("Backdrop");
+        backdrop.transform.SetParent(canvas.transform, false);
+        var dark = backdrop.AddComponent<Image>();
+        dark.color = new Color(0.05f, 0.04f, 0.06f, 0.75f);
+        UiSprites.Stretch(dark.rectTransform, 0f, 0f, 0f, 0f);
 
-        var panelRect = panel.GetComponent<RectTransform>();
-        panelRect.anchorMin = new Vector2(0.5f, 0.5f);
-        panelRect.anchorMax = new Vector2(0.5f, 0.5f);
-        panelRect.pivot = new Vector2(0.5f, 0.5f);
-        panelRect.sizeDelta = new Vector2(760f, 760f);
-        panelRect.anchoredPosition = Vector2.zero;
+        panel = UiSprites.Card(canvas.transform, "Panel", "panel-button", new Vector2(1020f, 1010f), Vector2.zero);
 
-        var title = MakeText("Title", panel.transform, 26, TextAnchor.UpperCenter, UiSprites.Teal);
+        var title = UiSprites.Label(panel.transform, "Title", 34, TextAnchor.UpperCenter, UiSprites.Teal);
         title.text = "Собери картинку с указателя";
-        title.rectTransform.anchorMin = new Vector2(0f, 1f);
-        title.rectTransform.anchorMax = new Vector2(1f, 1f);
-        title.rectTransform.pivot = new Vector2(0.5f, 1f);
-        title.rectTransform.sizeDelta = new Vector2(-120f, 40f);
-        title.rectTransform.anchoredPosition = new Vector2(0f, -26f);
+        UiSprites.Stretch(title.rectTransform, 200f, 930f, 200f, 0f);
 
-        var hint = MakeText("Hint", panel.transform, 18, TextAnchor.LowerCenter, UiSprites.InkSoft);
+        var hint = UiSprites.Label(panel.transform, "Hint", 22, TextAnchor.LowerCenter, UiSprites.InkSoft);
         hint.text = "Клик по кусочку — поворот на 90°   ·   Esc — закрыть";
         hint.rectTransform.anchorMin = new Vector2(0f, 0f);
         hint.rectTransform.anchorMax = new Vector2(1f, 0f);
         hint.rectTransform.pivot = new Vector2(0.5f, 0f);
-        hint.rectTransform.sizeDelta = new Vector2(-120f, 30f);
-        hint.rectTransform.anchoredPosition = new Vector2(0f, 22f);
+        hint.rectTransform.sizeDelta = new Vector2(-400f, 36f);
+        hint.rectTransform.anchoredPosition = new Vector2(0f, 40f);
 
         var grid = new GameObject("Grid");
         grid.transform.SetParent(panel.transform, false);
@@ -137,8 +126,8 @@ public class CoverPuzzle : MonoBehaviour
         gridRect.anchorMin = new Vector2(0.5f, 0.5f);
         gridRect.anchorMax = new Vector2(0.5f, 0.5f);
         gridRect.pivot = new Vector2(0.5f, 0.5f);
-        gridRect.sizeDelta = new Vector2(540f, 540f);
-        gridRect.anchoredPosition = new Vector2(0f, -6f);
+        gridRect.sizeDelta = new Vector2(tileSize * size, tileSize * size);
+        gridRect.anchoredPosition = new Vector2(0f, 0f);
 
         var texture = Resources.Load<Texture2D>("UI/book-cover");
         if (texture == null)
@@ -168,11 +157,13 @@ public class CoverPuzzle : MonoBehaviour
                 image.color = Color.white;
 
                 var tileRect = image.rectTransform;
-                tileRect.anchorMin = new Vector2(0f, 1f);
-                tileRect.anchorMax = new Vector2(0f, 1f);
+                tileRect.anchorMin = new Vector2(0.5f, 0.5f);
+                tileRect.anchorMax = new Vector2(0.5f, 0.5f);
                 tileRect.pivot = new Vector2(0.5f, 0.5f);
-                tileRect.sizeDelta = new Vector2(176f, 176f);
-                tileRect.anchoredPosition = new Vector2(90f + col * 180f, -(90f + row * 180f));
+                tileRect.sizeDelta = new Vector2(tileSize, tileSize);
+                tileRect.anchoredPosition = new Vector2(
+                    (col - 1) * (tileSize + 4f),
+                    (1 - row) * (tileSize + 4f));
 
                 var button = tileGo.AddComponent<Button>();
                 int captured = index;
@@ -183,18 +174,5 @@ public class CoverPuzzle : MonoBehaviour
         }
 
         panel.SetActive(false);
-    }
-
-    static Text MakeText(string name, Transform parent, int size, TextAnchor anchor, Color color)
-    {
-        var go = new GameObject(name);
-        go.transform.SetParent(parent, false);
-        var text = go.AddComponent<Text>();
-        text.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-        text.fontSize = size;
-        text.alignment = anchor;
-        text.color = color;
-        text.horizontalOverflow = HorizontalWrapMode.Wrap;
-        return text;
     }
 }
