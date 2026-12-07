@@ -18,9 +18,9 @@ public static class UiLayout
     public const int ControlsFontSize = 23;
 
     public const float ControlsLeft = 300f;
-    public const float ControlsBottom = 160f;
+    public const float ControlsBottom = 50f;
     public const float ControlsRight = 300f;
-    public const float ControlsTop = 130f;
+    public const float ControlsTop = 50f;
 
     public const float ControlsTitleBottom = 566f;
     public const float ControlsTitleLeft = 280f;

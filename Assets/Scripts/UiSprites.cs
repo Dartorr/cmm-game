@@ -30,11 +30,23 @@ public static class UiSprites
             return null;
         }
 
-        // Без 9-slice: если границы больше размера элемента, Unity не рисует картинку вовсе.
-        // Поэтому элементы интерфейса подбираются под пропорции спрайта.
-        var sprite = Sprite.Create(texture, new Rect(0f, 0f, texture.width, texture.height), new Vector2(0.5f, 0.5f));
+        // 9-slice только для больших панелей-свитков: у них сумма границ меньше
+        // минимального размера панели (1320x470), поэтому нарезка работает.
+        var border = BorderFor(name);
+        var sprite = border == Vector4.zero
+            ? Sprite.Create(texture, new Rect(0f, 0f, texture.width, texture.height), new Vector2(0.5f, 0.5f))
+            : Sprite.Create(texture, new Rect(0f, 0f, texture.width, texture.height), new Vector2(0.5f, 0.5f),
+                            100f, 0, SpriteMeshType.FullRect, border);
+
         cache[name] = sprite;
         return sprite;
+    }
+
+    // Границы в пикселях: слева, снизу, справа, сверху.
+    static Vector4 BorderFor(string name)
+    {
+        if (name == "dialog-panel") return new Vector4(260f, 100f, 260f, 100f);
+        return Vector4.zero;
     }
 
     // Канвас с правильным масштабом и Raycaster по умолчанию.
@@ -66,7 +78,7 @@ public static class UiSprites
         if (sprite != null)
         {
             image.sprite = sprite;
-            image.type = Image.Type.Simple;
+            image.type = sprite.border == Vector4.zero ? Image.Type.Simple : Image.Type.Sliced;
         }
         image.color = tint;
         return image;

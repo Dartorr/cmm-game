@@ -60,6 +60,8 @@ public class Hud : MonoBehaviour
         BuildPause(root);
         Controls.Prepare();
 
+        if (GetComponent<Minimap>() == null) gameObject.AddComponent<Minimap>();
+
         // короткая памятка при входе на уровень
         Toast.Show("Shift — бег   ·   Tab — трекер   ·   J — журнал   ·   F1 — управление", 6f);
     }
