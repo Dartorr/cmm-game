@@ -1,10 +1,9 @@
 using UnityEngine;
 using UnityEngine.Events;
-using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
-// Весь экранный интерфейс: здоровье, задание, подсказка, репутация,
-// характеристики, журнал по J, трекер по Tab, пауза по Esc.
+// Экранный интерфейс: панель задания, подсказка взаимодействия,
+// журнал по J, трекер по Tab, пауза по Esc.
 public class Hud : MonoBehaviour
 {
     public static Hud I;
@@ -29,28 +28,50 @@ public class Hud : MonoBehaviour
         var root = Bootstrap.UIRoot();
         Bootstrap.EnsureEventSystem();
 
-        quest = MakeText("Quest", root, 20, TextAnchor.UpperLeft);
-        quest.rectTransform.anchoredPosition = new Vector2(20f, -20f);
-        quest.horizontalOverflow = HorizontalWrapMode.Wrap;
-        quest.rectTransform.sizeDelta = new Vector2(700f, 120f);
+        // панель задания — лист пергамента
+        var questGo = new GameObject("QuestPanel");
+        questGo.transform.SetParent(root, false);
+        UiSprites.Picture(questGo, "panel-button", Color.white);
+        var questRect = questGo.GetComponent<RectTransform>();
+        questRect.anchorMin = new Vector2(0f, 1f);
+        questRect.anchorMax = new Vector2(0f, 1f);
+        questRect.pivot = new Vector2(0f, 1f);
+        questRect.sizeDelta = new Vector2(560f, 116f);
+        questRect.anchoredPosition = new Vector2(18f, -16f);
 
-        // подсказка взаимодействия — сверху по центру
-        hint = MakeText("Hint", root, 24, TextAnchor.UpperCenter);
-        hint.rectTransform.anchorMin = new Vector2(0f, 1f);
-        hint.rectTransform.anchorMax = new Vector2(1f, 1f);
-        hint.rectTransform.pivot = new Vector2(0.5f, 1f);
-        hint.rectTransform.anchoredPosition = new Vector2(0f, -70f);
-        hint.rectTransform.sizeDelta = new Vector2(0f, 60f);
-        hint.color = new Color(1f, 0.92f, 0.6f);
+        quest = Text("Quest", questGo.transform, 21, TextAnchor.MiddleLeft, UiSprites.Ink);
+        quest.rectTransform.anchorMin = Vector2.zero;
+        quest.rectTransform.anchorMax = Vector2.one;
+        quest.rectTransform.offsetMin = new Vector2(46f, 16f);
+        quest.rectTransform.offsetMax = new Vector2(-46f, -16f);
+
+        // подсказка взаимодействия — тёмная пилюля сверху по центру
+        var hintGo = new GameObject("HintPanel");
+        hintGo.transform.SetParent(root, false);
+        UiSprites.Picture(hintGo, "hint-pill", Color.white);
+        var hintRect = hintGo.GetComponent<RectTransform>();
+        hintRect.anchorMin = new Vector2(0.5f, 1f);
+        hintRect.anchorMax = new Vector2(0.5f, 1f);
+        hintRect.pivot = new Vector2(0.5f, 1f);
+        hintRect.sizeDelta = new Vector2(520f, 92f);
+        hintRect.anchoredPosition = new Vector2(0f, -14f);
+
+        hint = Text("Hint", hintGo.transform, 23, TextAnchor.MiddleCenter, UiSprites.Cream);
+        hint.rectTransform.anchorMin = Vector2.zero;
+        hint.rectTransform.anchorMax = Vector2.one;
+        hint.rectTransform.offsetMin = new Vector2(44f, 14f);
+        hint.rectTransform.offsetMax = new Vector2(-44f, -14f);
 
         BuildJournal(root);
         BuildPause(root);
+
+        // короткая памятка при входе на уровень
+        Toast.Show("Shift — бег   ·   Tab — трекер   ·   J — журнал   ·   F1 — управление", 6f);
     }
 
     void Update()
     {
         if (quest != null) quest.text = trackerOn ? Game.QuestText() : "";
-
         if (journalOpen && journalText != null) journalText.text = Game.JournalText();
 
         if (Input.GetKeyDown(KeyCode.J)) ToggleJournal();
@@ -59,7 +80,8 @@ public class Hud : MonoBehaviour
         if (Input.GetKeyDown(KeyCode.Escape))
         {
             if (journalOpen) ToggleJournal();
-            else TogglePause();
+            else if (Controls.IsOpen) Controls.Hide();
+            else if (!Intro.IsOpen) TogglePause();
         }
     }
 
@@ -68,7 +90,7 @@ public class Hud : MonoBehaviour
         if (hint != null) hint.text = text;
     }
 
-    // Оставлено для совместимости: текст задания теперь считается из состояния игры.
+    // Оставлено для совместимости: текст задания считается из состояния игры.
     public void SetQuest(string text)
     {
         if (quest != null) quest.text = text;
@@ -91,40 +113,52 @@ public class Hud : MonoBehaviour
 
     void BuildJournal(Transform root)
     {
-        var image = MakeImage(root, Vector2.zero, new Vector2(760f, 420f), new Color(0f, 0f, 0f, 0.85f));
-        journalPanel = image.gameObject;
-        var rect = image.rectTransform;
+        journalPanel = new GameObject("Journal");
+        journalPanel.transform.SetParent(root, false);
+        UiSprites.Picture(journalPanel, "dialog-panel", Color.white);
+
+        var rect = journalPanel.GetComponent<RectTransform>();
         rect.anchorMin = new Vector2(0.5f, 0.5f);
         rect.anchorMax = new Vector2(0.5f, 0.5f);
         rect.pivot = new Vector2(0.5f, 0.5f);
+        rect.sizeDelta = new Vector2(880f, 420f);
         rect.anchoredPosition = Vector2.zero;
 
-        journalText = MakeText("JournalText", journalPanel.transform, 22, TextAnchor.UpperLeft);
-        Fill(journalText.rectTransform, 30f, 20f);
+        journalText = Text("JournalText", journalPanel.transform, 22, TextAnchor.UpperLeft, UiSprites.Ink);
+        var journalRect = journalText.rectTransform;
+        journalRect.anchorMin = Vector2.zero;
+        journalRect.anchorMax = Vector2.one;
+        journalRect.offsetMin = new Vector2(110f, 46f);
+        journalRect.offsetMax = new Vector2(-110f, -46f);
+
         journalText.text = Game.JournalText();
         journalPanel.SetActive(false);
     }
 
     void BuildPause(Transform root)
     {
-        var image = MakeImage(root, Vector2.zero, new Vector2(420f, 260f), new Color(0f, 0f, 0f, 0.9f));
-        pausePanel = image.gameObject;
-        var rect = image.rectTransform;
+        pausePanel = new GameObject("Pause");
+        pausePanel.transform.SetParent(root, false);
+        UiSprites.Picture(pausePanel, "panel-button", Color.white);
+
+        var rect = pausePanel.GetComponent<RectTransform>();
         rect.anchorMin = new Vector2(0.5f, 0.5f);
         rect.anchorMax = new Vector2(0.5f, 0.5f);
         rect.pivot = new Vector2(0.5f, 0.5f);
+        rect.sizeDelta = new Vector2(460f, 330f);
         rect.anchoredPosition = Vector2.zero;
 
-        var title = MakeText("PauseTitle", pausePanel.transform, 28, TextAnchor.UpperCenter);
+        var title = Text("PauseTitle", pausePanel.transform, 30, TextAnchor.UpperCenter, UiSprites.Teal);
         title.text = "ПАУЗА";
         title.rectTransform.anchorMin = new Vector2(0f, 1f);
         title.rectTransform.anchorMax = new Vector2(1f, 1f);
         title.rectTransform.pivot = new Vector2(0.5f, 1f);
-        title.rectTransform.sizeDelta = new Vector2(0f, 50f);
+        title.rectTransform.sizeDelta = new Vector2(-40f, 44f);
         title.rectTransform.anchoredPosition = new Vector2(0f, -18f);
 
-        MakeButton(pausePanel.transform, "Продолжить", new Vector2(0f, 30f), TogglePause);
-        MakeButton(pausePanel.transform, "В главное меню", new Vector2(0f, -30f), () =>
+        MakeButton(pausePanel.transform, "Продолжить", new Vector2(0f, 34f), TogglePause);
+        MakeButton(pausePanel.transform, "Управление", new Vector2(0f, -26f), Controls.Show);
+        MakeButton(pausePanel.transform, "В главное меню", new Vector2(0f, -86f), () =>
         {
             Time.timeScale = 1f;
             Loading.Load("MainMenu");
@@ -133,32 +167,9 @@ public class Hud : MonoBehaviour
         pausePanel.SetActive(false);
     }
 
-    // ---------- мелкие помощники интерфейса ----------
+    // ---------- помощники ----------
 
-    static void Fill(RectTransform rect, float padX = 0f, float padY = 0f)
-    {
-        rect.anchorMin = Vector2.zero;
-        rect.anchorMax = Vector2.one;
-        rect.offsetMin = new Vector2(padX, padY);
-        rect.offsetMax = new Vector2(-padX, -padY);
-    }
-
-    static Image MakeImage(Transform parent, Vector2 position, Vector2 size, Color color)
-    {
-        var go = new GameObject("Image");
-        go.transform.SetParent(parent, false);
-        var image = go.AddComponent<Image>();
-        image.color = color;
-        var rect = image.rectTransform;
-        rect.anchorMin = new Vector2(0f, 1f);
-        rect.anchorMax = new Vector2(0f, 1f);
-        rect.pivot = new Vector2(0f, 1f);
-        rect.sizeDelta = size;
-        rect.anchoredPosition = position;
-        return image;
-    }
-
-    static Text MakeText(string name, Transform parent, int size, TextAnchor anchor)
+    static Text Text(string name, Transform parent, int size, TextAnchor anchor, Color color)
     {
         var go = new GameObject(name);
         go.transform.SetParent(parent, false);
@@ -166,35 +177,38 @@ public class Hud : MonoBehaviour
         text.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
         text.fontSize = size;
         text.alignment = anchor;
-        text.color = Color.white;
-        text.horizontalOverflow = HorizontalWrapMode.Overflow;
-        var rect = text.rectTransform;
-        rect.anchorMin = new Vector2(0f, 1f);
-        rect.anchorMax = new Vector2(0f, 1f);
-        rect.pivot = new Vector2(0f, 1f);
-        rect.sizeDelta = new Vector2(600f, 120f);
+        text.color = color;
+        text.horizontalOverflow = HorizontalWrapMode.Wrap;
+        text.verticalOverflow = VerticalWrapMode.Overflow;
         return text;
     }
 
     static void MakeButton(Transform parent, string label, Vector2 position, UnityAction action)
     {
-        var go = new GameObject("Button");
+        var go = new GameObject("Button " + label);
         go.transform.SetParent(parent, false);
-        var image = go.AddComponent<Image>();
-        image.color = new Color(0.25f, 0.25f, 0.3f, 1f);
+        UiSprites.Picture(go, "panel-button", Color.white);
+
+        var image = go.GetComponent<Image>();
         var rect = image.rectTransform;
         rect.anchorMin = new Vector2(0.5f, 0.5f);
         rect.anchorMax = new Vector2(0.5f, 0.5f);
-        rect.sizeDelta = new Vector2(280f, 46f);
+        rect.pivot = new Vector2(0.5f, 0.5f);
+        rect.sizeDelta = new Vector2(330f, 52f);
         rect.anchoredPosition = position;
 
         var button = go.AddComponent<Button>();
         button.onClick.AddListener(action);
+        var colors = button.colors;
+        colors.highlightedColor = new Color(1f, 0.86f, 0.8f);
+        colors.pressedColor = new Color(0.95f, 0.78f, 0.7f);
+        button.colors = colors;
 
-        var text = MakeText("Label", go.transform, 22, TextAnchor.MiddleCenter);
+        var text = Text("Label", go.transform, 23, TextAnchor.MiddleCenter, UiSprites.Ink);
         text.text = label;
-        text.rectTransform.pivot = new Vector2(0.5f, 0.5f);
-        Fill(text.rectTransform);
-        text.rectTransform.anchoredPosition = Vector2.zero;
+        text.rectTransform.anchorMin = Vector2.zero;
+        text.rectTransform.anchorMax = Vector2.one;
+        text.rectTransform.offsetMin = new Vector2(40f, 4f);
+        text.rectTransform.offsetMax = new Vector2(-40f, -4f);
     }
 }

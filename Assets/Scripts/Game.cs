@@ -40,8 +40,8 @@ public static class Game
         if (SceneManager.GetActiveScene().name == "Level_02")
         {
             return talkedToOwner
-                ? "Вы добрались до хозяина книги"
-                : "Дойти до хозяина книги на верхней площадке";
+                ? "Вы добрались до Старца"
+                : "Дойти до Старца на верхней площадке";
         }
 
         if (lanternQuest == 0) return "Поговорить с садовником";

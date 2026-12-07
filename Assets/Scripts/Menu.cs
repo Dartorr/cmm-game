@@ -32,8 +32,9 @@ public class Menu : MonoBehaviour
 
         MakeBackground(canvas.transform);
         MakeTitle(canvas.transform);
-        MakeButton(canvas.transform, "Новая игра", new Vector2(0f, -40f), StartGame);
-        MakeButton(canvas.transform, "Выход", new Vector2(0f, -110f), Quit);
+        MakeButton(canvas.transform, "Новая игра", new Vector2(0f, -20f), StartGame);
+        MakeButton(canvas.transform, "Управление", new Vector2(0f, -90f), Controls.Show);
+        MakeButton(canvas.transform, "Выход", new Vector2(0f, -160f), Quit);
 
         Bootstrap.EnsureEventSystem();
     }
@@ -83,6 +84,8 @@ public class Menu : MonoBehaviour
 
     void Update()
     {
+        if (Controls.IsOpen || Intro.IsOpen) return;
+
         if (Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.Space)) StartGame();
         if (Input.GetKeyDown(KeyCode.Escape)) Quit();
     }
@@ -90,7 +93,7 @@ public class Menu : MonoBehaviour
     void StartGame()
     {
         Sound.Beep();
-        Loading.Load("Level_01");
+        Intro.Show();
     }
 
     void Quit()
@@ -105,18 +108,21 @@ public class Menu : MonoBehaviour
     {
         var go = new GameObject("Button " + label);
         go.transform.SetParent(parent, false);
+        UiSprites.Picture(go, "panel-button", Color.white);
 
-        var image = go.AddComponent<Image>();
-        image.color = new Color(0.18f, 0.2f, 0.28f, 0.95f);
-
+        var image = go.GetComponent<Image>();
         var rect = image.rectTransform;
         rect.anchorMin = new Vector2(0.5f, 0.5f);
         rect.anchorMax = new Vector2(0.5f, 0.5f);
-        rect.sizeDelta = new Vector2(320f, 52f);
+        rect.sizeDelta = new Vector2(340f, 56f);
         rect.anchoredPosition = position;
 
         var button = go.AddComponent<Button>();
         button.onClick.AddListener(action);
+        var colors = button.colors;
+        colors.highlightedColor = new Color(1f, 0.86f, 0.8f);
+        colors.pressedColor = new Color(0.95f, 0.78f, 0.7f);
+        button.colors = colors;
 
         var textGo = new GameObject("Label");
         textGo.transform.SetParent(go.transform, false);
@@ -125,12 +131,12 @@ public class Menu : MonoBehaviour
         text.text = label;
         text.fontSize = 24;
         text.alignment = TextAnchor.MiddleCenter;
-        text.color = Color.white;
+        text.color = UiSprites.Ink;
 
         var textRect = text.rectTransform;
         textRect.anchorMin = Vector2.zero;
         textRect.anchorMax = Vector2.one;
-        textRect.offsetMin = Vector2.zero;
-        textRect.offsetMax = Vector2.zero;
+        textRect.offsetMin = new Vector2(40f, 4f);
+        textRect.offsetMax = new Vector2(-40f, -4f);
     }
 }

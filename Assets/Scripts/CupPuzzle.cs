@@ -30,13 +30,13 @@ public class CupPuzzle : MonoBehaviour
                 Game.cupsSolved = true;
                 Portal.Show();
                 Sound.Portal();
-                if (Hud.I != null) Hud.I.SetHint("Портал открылся");
+                Toast.Show("Портал открылся");
             }
             return;
         }
 
         ResetCups();
-        if (Hud.I != null) Hud.I.SetHint("Порядок другой: левая, правая, средняя");
+        Toast.Show("Порядок другой: левая, правая, средняя");
     }
 
     void ResetCups()

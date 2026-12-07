@@ -27,6 +27,7 @@ public class Player : MonoBehaviour
     float pitch;
     float fallSpeed;
     float groundedAt = -10f;
+    float lastMouseMove = -10f;
     Usable near;
 
     // Для покачивания модели и звука шагов.
@@ -65,8 +66,8 @@ public class Player : MonoBehaviour
 
     void Update()
     {
-        // Пока открыт диалог или пауза, игрок стоит на месте.
-        if (Dialogue.IsOpen || Hud.IsPaused)
+        // Пока открыт диалог, пауза, книга или окно управления — игрок стоит.
+        if (Dialogue.IsOpen || Hud.IsPaused || Intro.IsOpen || Controls.IsOpen)
         {
             near = null;
             return;
@@ -81,24 +82,50 @@ public class Player : MonoBehaviour
         FindNear();
     }
 
+    // Управление камерой мышью. Персонаж при этом поворачивается по направлению
+    // движения (см. MoveHorizontal), а не вместе с камерой.
     void Look()
     {
-        yaw += Input.GetAxis("Mouse X") * mouseSensitivity;
-        pitch = Mathf.Clamp(pitch - Input.GetAxis("Mouse Y") * mouseSensitivity, -25f, 55f);
-        transform.rotation = Quaternion.Euler(0f, yaw, 0f);
+        float mouseX = Input.GetAxis("Mouse X");
+        float mouseY = Input.GetAxis("Mouse Y");
+
+        if (Mathf.Abs(mouseX) > 0.01f || Mathf.Abs(mouseY) > 0.01f) lastMouseMove = Time.time;
+
+        yaw += mouseX * mouseSensitivity;
+        pitch = Mathf.Clamp(pitch - mouseY * mouseSensitivity, -25f, 55f);
     }
 
+    // Движение относительно камеры: W — от камеры вперёд. Герой плавно
+    // разворачивается туда, куда идёт. Камера сама подтягивается за спину.
     void MoveHorizontal()
     {
         float h = Input.GetAxisRaw("Horizontal");
         float v = Input.GetAxisRaw("Vertical");
-        Vector3 move = (transform.right * h + transform.forward * v);
+
+        Vector3 forward = cam != null
+            ? Vector3.ProjectOnPlane(cam.forward, Vector3.up).normalized
+            : transform.forward;
+        Vector3 right = Vector3.Cross(Vector3.up, forward);
+
+        Vector3 move = forward * v + right * h;
         if (move.sqrMagnitude > 1f) move.Normalize();
 
         float speed = Input.GetKey(KeyCode.LeftShift) ? runSpeed : walkSpeed;
         cc.Move(move * speed * Time.deltaTime);
 
         moving01 = move.magnitude * (speed / runSpeed);
+
+        if (move.sqrMagnitude > 0.0025f)
+        {
+            Quaternion target = Quaternion.LookRotation(move);
+            transform.rotation = Quaternion.Slerp(transform.rotation, target, 12f * Time.deltaTime);
+        }
+
+        // Если мышь давно не трогали — камера медленно встаёт за спину.
+        if (moving01 > 0.1f && Time.time - lastMouseMove > 1.2f)
+        {
+            yaw = Mathf.LerpAngle(yaw, transform.eulerAngles.y, 2.5f * Time.deltaTime);
+        }
     }
 
     // Анимация: либо готовые клипы, либо простое покачивание, если клипов нет.
@@ -186,9 +213,22 @@ public class Player : MonoBehaviour
     void FollowCamera()
     {
         if (cam == null) return;
+
         Vector3 focus = transform.position + Vector3.up * 1.9f;
         Quaternion rot = Quaternion.Euler(pitch, yaw, 0f);
-        Vector3 want = focus - rot * Vector3.forward * camDistance;
+        Vector3 dir = rot * Vector3.back;
+
+        // Камера не проваливается в стены: если на пути препятствие, она подъезжает ближе.
+        float distance = camDistance;
+        var hits = Physics.RaycastAll(focus, dir, camDistance, ~0, QueryTriggerInteraction.Ignore);
+        foreach (var hit in hits)
+        {
+            if (hit.collider == cc) continue;
+            if (hit.distance < distance) distance = hit.distance;
+        }
+        distance = Mathf.Max(0.9f, distance - 0.25f);
+
+        Vector3 want = focus + dir * distance;
         cam.position = Vector3.Lerp(cam.position, want, 12f * Time.deltaTime);
         cam.rotation = rot;
     }
