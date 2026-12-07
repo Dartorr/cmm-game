@@ -117,14 +117,14 @@ public class Hud : MonoBehaviour
     void BuildJournal(Transform root)
     {
         journalBack = Back(root, "JournalBack");
-        journalPanel = UiSprites.Card(root, "Journal", "dialog-panel", new Vector2(1320f, 520f), Vector2.zero);
+        journalPanel = UiSprites.Card(root, "Journal", "dialog-panel", new Vector2(1320f, 560f), Vector2.zero);
 
         var title = UiSprites.Label(journalPanel.transform, "Title", 30, TextAnchor.UpperLeft, UiSprites.Teal);
         title.text = "ЖУРНАЛ ЗАДАНИЙ";
-        Place(title.rectTransform, 290f, -110f, 740f, 50f);
+        Place(title.rectTransform, 290f, -150f, 740f, 50f);
 
         journalText = UiSprites.Label(journalPanel.transform, "JournalText", 24, TextAnchor.UpperLeft, UiSprites.Ink);
-        Place(journalText.rectTransform, 290f, -175f, 740f, 225f);
+        Place(journalText.rectTransform, 290f, -215f, 740f, 270f);
 
         journalText.text = Game.JournalText();
         journalPanel.SetActive(false);

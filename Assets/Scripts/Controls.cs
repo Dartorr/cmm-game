@@ -79,7 +79,7 @@ public class Controls : MonoBehaviour
         dark.color = UiLayout.Backdrop;
         UiSprites.Stretch(dark.rectTransform, 0f, 0f, 0f, 0f);
 
-        var panel = UiSprites.Card(root.transform, "Panel", "dialog-panel", new Vector2(1560f, 760f), Vector2.zero);
+        var panel = UiSprites.Card(root.transform, "Panel", "dialog-panel", new Vector2(1560f, 700f), Vector2.zero);
 
         var title = UiSprites.Label(panel.transform, "Title", 36, TextAnchor.UpperLeft, UiSprites.Teal);
         title.text = "УПРАВЛЕНИЕ";
@@ -101,7 +101,8 @@ public class Controls : MonoBehaviour
             "      Esc — пауза      F1 — это окно";
         Place(body.rectTransform, UiLayout.ControlsTextX, UiLayout.ControlsTextY, UiLayout.ControlsTextW, UiLayout.ControlsTextH);
 
-        UiSprites.Button(panel.transform, "Назад", new Vector2(400f, 120f), new Vector2(0f, -210f), Close, 24, 45f);
+        // кнопка вне панели, под ней — чтобы не перекрывать текст
+        UiSprites.Button(root.transform, "Назад", new Vector2(400f, 120f), new Vector2(0f, -430f), Close, 24, 45f);
 
         root.SetActive(false);
     }

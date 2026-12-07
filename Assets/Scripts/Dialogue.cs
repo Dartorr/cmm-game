@@ -154,7 +154,7 @@ public class Dialogue : MonoBehaviour
         rect.anchorMin = new Vector2(0f, 0f);
         rect.anchorMax = new Vector2(1f, 0f);
         rect.pivot = new Vector2(0.5f, 0f);
-        rect.sizeDelta = new Vector2(-260f, 760f);
+        rect.sizeDelta = new Vector2(-260f, 820f);
         rect.anchoredPosition = new Vector2(0f, 20f);
 
         // имя говорящего на отдельной плашке
@@ -163,21 +163,21 @@ public class Dialogue : MonoBehaviour
         speakerRect.anchorMin = new Vector2(0f, 1f);
         speakerRect.anchorMax = new Vector2(0f, 1f);
         speakerRect.pivot = new Vector2(0f, 1f);
-        speakerRect.anchoredPosition = new Vector2(150f, -108f);
+        speakerRect.anchoredPosition = new Vector2(150f, -140f);
 
         speakerText = MakeText(speakerCard.transform, 28, TextAnchor.MiddleCenter, UiSprites.Teal);
         UiSprites.Stretch(speakerText.rectTransform, 60f, 14f, 60f, 14f);
 
-        // всё дальше считается от левого верхнего угла, с учётом полей орнамента (≈100 сверху и снизу)
+        // отступы сверху и снизу — по полосам орнамента (около 100) плюс запас
         bodyText = MakeText(panel.transform, 26, TextAnchor.UpperLeft, UiSprites.Ink);
-        Place(bodyText.rectTransform, 230f, -220f, 1200f, 200f);
+        Place(bodyText.rectTransform, 230f, -250f, 1200f, 200f);
 
         optionsText = MakeText(panel.transform, 26, TextAnchor.UpperLeft, UiSprites.InkSoft);
-        Place(optionsText.rectTransform, 230f, -440f, 1200f, 160f);
+        Place(optionsText.rectTransform, 230f, -465f, 1200f, 150f);
 
         var hint = MakeText(panel.transform, 18, TextAnchor.UpperLeft, new Color(0.46f, 0.37f, 0.27f));
         hint.text = "Пробел — продолжить   ·   цифры 1–4 или клик — выбор ответа   ·   Esc — закрыть";
-        Place(hint.rectTransform, 230f, -610f, 1200f, 40f);
+        Place(hint.rectTransform, 230f, -640f, 1200f, 40f);
 
         panel.SetActive(false);
     }
