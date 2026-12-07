@@ -17,7 +17,7 @@ public static class UiLayout
 
     // ─── Окно «Управление» ──────────────────────────────────────────────
     // Координаты от левого верхнего угла панели: x вправо, y вниз (поэтому отрицательный).
-    public const int ControlsFontSize = 23;
+    public const int ControlsFontSize = 22;
 
     public const float ControlsTitleX = 290f;
     public const float ControlsTitleY = -140f;
@@ -25,9 +25,9 @@ public static class UiLayout
     public const float ControlsTitleH = 60f;
 
     public const float ControlsTextX = 300f;
-    public const float ControlsTextY = -220f;
+    public const float ControlsTextY = -200f;
     public const float ControlsTextW = 960f;
-    public const float ControlsTextH = 320f;
+    public const float ControlsTextH = 500f;
 
     // ─── Общее ──────────────────────────────────────────────────────────
     public static readonly Color Backdrop = new Color(0f, 0f, 0f, 0.55f);
