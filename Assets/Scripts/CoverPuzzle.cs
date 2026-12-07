@@ -3,15 +3,16 @@ using UnityEngine.Events;
 using UnityEngine.UI;
 
 // Пазл «Обложка книги»: 3x3 кусочка, клик поворачивает на 90 градусов.
+// Собирается на развороте книги — в том же стиле, что и остальной интерфейс.
 public class CoverPuzzle : MonoBehaviour
 {
     public static CoverPuzzle I;
     public static bool IsOpen { get { return I != null && I.open; } }
 
     const int size = 3;
-    const float tileSize = 190f;
+    const float tileSize = 168f;
 
-    GameObject panel;
+    GameObject root;
     readonly Image[] tiles = new Image[size * size];
     readonly int[] turns = new int[size * size];
     bool open;
@@ -44,15 +45,14 @@ public class CoverPuzzle : MonoBehaviour
         open = true;
         Cursor.lockState = CursorLockMode.None;
         Cursor.visible = true;
-        panel.SetActive(true);
-        Bootstrap.EnsureEventSystem();
+        root.SetActive(true);
         Shuffle();
     }
 
     void Close()
     {
         open = false;
-        panel.SetActive(false);
+        root.SetActive(false);
         Cursor.lockState = CursorLockMode.Locked;
         Cursor.visible = false;
     }
@@ -99,51 +99,50 @@ public class CoverPuzzle : MonoBehaviour
     {
         var canvas = UiSprites.Canvas("PuzzleCanvas", transform, 45);
 
-        // затемнение, чтобы сцена не мешала
+        // корень: затемнение + книга. Скрываем целиком, чтобы не оставалось тёмного экрана.
+        root = new GameObject("PuzzleRoot");
+        root.transform.SetParent(canvas.transform, false);
+        var rootRect = root.AddComponent<RectTransform>();
+        UiSprites.Stretch(rootRect, 0f, 0f, 0f, 0f);
+
         var backdrop = new GameObject("Backdrop");
-        backdrop.transform.SetParent(canvas.transform, false);
+        backdrop.transform.SetParent(root.transform, false);
         var dark = backdrop.AddComponent<Image>();
-        dark.color = new Color(0.05f, 0.04f, 0.06f, 0.75f);
+        dark.color = new Color(0f, 0f, 0f, 0.6f);
         UiSprites.Stretch(dark.rectTransform, 0f, 0f, 0f, 0f);
 
-        // простая тёмная карточка: список из девяти картинок, без растягивания пергамента
-        panel = new GameObject("Panel");
-        panel.transform.SetParent(canvas.transform, false);
-        var background = panel.AddComponent<Image>();
-        background.color = new Color(0.10f, 0.14f, 0.17f, 0.97f);
+        var book = UiSprites.Card(root.transform, "Book", "book-spread", new Vector2(1600f, 900f), Vector2.zero);
 
-        var panelRect = background.rectTransform;
-        panelRect.anchorMin = new Vector2(0.5f, 0.5f);
-        panelRect.anchorMax = new Vector2(0.5f, 0.5f);
-        panelRect.pivot = new Vector2(0.5f, 0.5f);
-        panelRect.sizeDelta = new Vector2(900f, 900f);
-        panelRect.anchoredPosition = Vector2.zero;
+        var title = UiSprites.Label(book.transform, "Title", 32, TextAnchor.MiddleCenter, UiSprites.Teal);
+        title.text = "Указатель сломан.\nСобери картинку,\nчтобы увидеть дорогу";
+        title.rectTransform.anchorMin = new Vector2(0.11f, 0.34f);
+        title.rectTransform.anchorMax = new Vector2(0.45f, 0.72f);
+        title.rectTransform.offsetMin = Vector2.zero;
+        title.rectTransform.offsetMax = Vector2.zero;
 
-        var title = UiSprites.Label(panel.transform, "Title", 32, TextAnchor.UpperCenter, UiSprites.Cream);
-        title.text = "Собери картинку с указателя";
-        UiSprites.Stretch(title.rectTransform, 60f, 830f, 60f, 0f);
-
-        var hint = UiSprites.Label(panel.transform, "Hint", 22, TextAnchor.LowerCenter, new Color(0.85f, 0.82f, 0.74f));
-        hint.text = "Клик по кусочку — поворот на 90°   ·   Esc — закрыть";
+        var hint = UiSprites.Label(book.transform, "Hint", 22, TextAnchor.LowerCenter, UiSprites.InkSoft);
+        hint.text = "Клик по кусочку — поворот на 90°      ·      Esc — закрыть";
         hint.rectTransform.anchorMin = new Vector2(0f, 0f);
         hint.rectTransform.anchorMax = new Vector2(1f, 0f);
         hint.rectTransform.pivot = new Vector2(0.5f, 0f);
-        hint.rectTransform.sizeDelta = new Vector2(-120f, 36f);
-        hint.rectTransform.anchoredPosition = new Vector2(0f, 40f);
+        hint.rectTransform.sizeDelta = new Vector2(-200f, 36f);
+        hint.rectTransform.anchoredPosition = new Vector2(0f, 30f);
 
+        // сетка 3x3 на правой странице
         var grid = new GameObject("Grid");
-        grid.transform.SetParent(panel.transform, false);
+        grid.transform.SetParent(book.transform, false);
         var gridRect = grid.AddComponent<RectTransform>();
-        gridRect.anchorMin = new Vector2(0.5f, 0.5f);
-        gridRect.anchorMax = new Vector2(0.5f, 0.5f);
+        gridRect.anchorMin = new Vector2(0.72f, 0.50f);
+        gridRect.anchorMax = new Vector2(0.72f, 0.50f);
         gridRect.pivot = new Vector2(0.5f, 0.5f);
         gridRect.sizeDelta = new Vector2(tileSize * size, tileSize * size);
-        gridRect.anchoredPosition = new Vector2(0f, 0f);
+        gridRect.anchoredPosition = Vector2.zero;
+
         var texture = Resources.Load<Texture2D>("UI/book-cover");
         if (texture == null)
         {
             Debug.LogWarning("Нет картинки обложки: Resources/UI/book-cover");
-            panel.SetActive(false);
+            root.SetActive(false);
             return;
         }
 
@@ -172,8 +171,8 @@ public class CoverPuzzle : MonoBehaviour
                 tileRect.pivot = new Vector2(0.5f, 0.5f);
                 tileRect.sizeDelta = new Vector2(tileSize, tileSize);
                 tileRect.anchoredPosition = new Vector2(
-                    (col - 1) * (tileSize + 4f),
-                    (1 - row) * (tileSize + 4f));
+                    (col - 1) * tileSize,
+                    (1 - row) * tileSize);
 
                 var button = tileGo.AddComponent<Button>();
                 int captured = index;
@@ -183,6 +182,6 @@ public class CoverPuzzle : MonoBehaviour
             }
         }
 
-        panel.SetActive(false);
+        root.SetActive(false);
     }
 }

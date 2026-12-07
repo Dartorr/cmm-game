@@ -25,9 +25,9 @@ public class Menu : MonoBehaviour
         MakeBackground(root);
         MakeTitle(root);
 
-        UiSprites.Button(root, "Новая игра", new Vector2(560f, 195f), new Vector2(-540f, 60f), StartGame, 30);
-        UiSprites.Button(root, "Управление", new Vector2(560f, 195f), new Vector2(-540f, -160f), Controls.Show, 30);
-        UiSprites.Button(root, "Выход", new Vector2(560f, 195f), new Vector2(-540f, -380f), Quit, 30);
+        UiSprites.Button(root, "Новая игра", new Vector2(460f, 140f), new Vector2(-540f, 70f), StartGame, 30, 45f);
+        UiSprites.Button(root, "Управление", new Vector2(460f, 140f), new Vector2(-540f, -90f), Controls.Show, 30, 45f);
+        UiSprites.Button(root, "Выход", new Vector2(460f, 140f), new Vector2(-540f, -250f), Quit, 30, 45f);
 
         Bootstrap.EnsureEventSystem();
     }

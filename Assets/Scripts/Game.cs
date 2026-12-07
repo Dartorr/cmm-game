@@ -57,7 +57,7 @@ public static class Game
     // Полный журнал заданий по клавише J.
     public static string JournalText()
     {
-        string text = "ЖУРНАЛ ЗАДАНИЙ\n\n";
+        string text = "";
 
         if (lanternQuest == 0) text += "[ ] Фонарь садовника — не взят\n";
         else if (lanternQuest == 1) text += "[ ] Фонарь садовника — найти фонарь у домов и принести садовнику\n";

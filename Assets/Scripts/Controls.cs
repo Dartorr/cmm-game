@@ -62,13 +62,20 @@ public class Controls : MonoBehaviour
     {
         var canvas = UiSprites.Canvas("ControlsCanvas", transform, 60);
 
-        panel = UiSprites.Card(canvas.transform, "Panel", "dialog-panel", new Vector2(1520f, 620f), Vector2.zero);
+        // затемнение, чтобы игра на фоне не мешала
+        var back = new GameObject("Backdrop");
+        back.transform.SetParent(canvas.transform, false);
+        var dark = back.AddComponent<Image>();
+        dark.color = new Color(0f, 0f, 0f, 0.55f);
+        UiSprites.Stretch(dark.rectTransform, 0f, 0f, 0f, 0f);
 
-        var title = UiSprites.Label(panel.transform, "Title", 38, TextAnchor.UpperCenter, UiSprites.Teal);
+        panel = UiSprites.Card(canvas.transform, "Panel", "dialog-panel", new Vector2(1560f, 660f), Vector2.zero);
+
+        var title = UiSprites.Label(panel.transform, "Title", 36, TextAnchor.UpperCenter, UiSprites.Teal);
         title.text = "УПРАВЛЕНИЕ";
-        UiSprites.Stretch(title.rectTransform, 240f, 528f, 240f, 0f);
+        UiSprites.Stretch(title.rectTransform, 280f, 566f, 280f, 0f);
 
-        var body = UiSprites.Label(panel.transform, "Body", 24, TextAnchor.UpperLeft, UiSprites.Ink);
+        var body = UiSprites.Label(panel.transform, "Body", 23, TextAnchor.UpperLeft, UiSprites.Ink);
         body.text =
             "Движение\n" +
             "      WASD — ходьба      Shift — бег (с ним легче прыгать)      Пробел — прыжок\n" +
@@ -82,9 +89,9 @@ public class Controls : MonoBehaviour
             "      Tab — скрыть или показать трекер      J — полный журнал заданий\n\n" +
             "Меню\n" +
             "      Esc — пауза      F1 — это окно";
-        UiSprites.Stretch(body.rectTransform, 250f, 190f, 250f, 100f);
+        UiSprites.Stretch(body.rectTransform, 300f, 160f, 300f, 130f);
 
-        UiSprites.Button(panel.transform, "Назад", new Vector2(460f, 160f), new Vector2(0f, -205f), Close, 26);
+        UiSprites.Button(panel.transform, "Назад", new Vector2(400f, 130f), new Vector2(0f, -240f), Close, 24, 45f);
 
         panel.SetActive(false);
     }

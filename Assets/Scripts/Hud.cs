@@ -11,9 +11,13 @@ public class Hud : MonoBehaviour
 
     Text hint;
     Text quest;
+    GameObject questPanel;
+    GameObject hintPanel;
     Text journalText;
     GameObject journalPanel;
+    GameObject journalBack;
     GameObject pausePanel;
+    GameObject pauseBack;
     bool paused;
     bool journalOpen;
     bool trackerOn = true;
@@ -30,6 +34,7 @@ public class Hud : MonoBehaviour
 
         // панель задания слева сверху
         var questGo = UiSprites.Card(root, "QuestPanel", "panel-button", new Vector2(560f, 200f), Vector2.zero);
+        questPanel = questGo;
         var questRect = questGo.GetComponent<RectTransform>();
         questRect.anchorMin = new Vector2(0f, 1f);
         questRect.anchorMax = new Vector2(0f, 1f);
@@ -41,6 +46,7 @@ public class Hud : MonoBehaviour
 
         // подсказка взаимодействия по центру сверху
         var hintGo = UiSprites.Card(root, "HintPanel", "hint-pill", new Vector2(780f, 280f), Vector2.zero);
+        hintPanel = hintGo;
         var hintRect = hintGo.GetComponent<RectTransform>();
         hintRect.anchorMin = new Vector2(0.5f, 1f);
         hintRect.anchorMax = new Vector2(0.5f, 1f);
@@ -59,7 +65,8 @@ public class Hud : MonoBehaviour
 
     void Update()
     {
-        if (quest != null) quest.text = trackerOn ? Game.QuestText() : "";
+        if (quest != null) quest.text = Game.QuestText();
+        if (questPanel != null) questPanel.SetActive(trackerOn);
         if (journalOpen && journalText != null) journalText.text = Game.JournalText();
 
         if (Input.GetKeyDown(KeyCode.J)) ToggleJournal();
@@ -77,6 +84,8 @@ public class Hud : MonoBehaviour
     public void SetHint(string text)
     {
         if (hint != null) hint.text = text;
+        // когда взаимодействовать не с чем — плашку прячем целиком
+        if (hintPanel != null) hintPanel.SetActive(!string.IsNullOrEmpty(text));
     }
 
     // Оставлено для совместимости: текст задания считается из состояния игры.
@@ -89,12 +98,14 @@ public class Hud : MonoBehaviour
     {
         journalOpen = !journalOpen;
         if (journalPanel != null) journalPanel.SetActive(journalOpen);
+        if (journalBack != null) journalBack.SetActive(journalOpen);
     }
 
     void TogglePause()
     {
         paused = !paused;
         if (pausePanel != null) pausePanel.SetActive(paused);
+        if (pauseBack != null) pauseBack.SetActive(paused);
         Time.timeScale = paused ? 0f : 1f;
         Cursor.lockState = paused ? CursorLockMode.None : CursorLockMode.Locked;
         Cursor.visible = paused;
@@ -102,36 +113,51 @@ public class Hud : MonoBehaviour
 
     void BuildJournal(Transform root)
     {
+        journalBack = Back(root, "JournalBack");
         journalPanel = UiSprites.Card(root, "Journal", "dialog-panel", new Vector2(1320f, 470f), Vector2.zero);
 
         var title = UiSprites.Label(journalPanel.transform, "Title", 30, TextAnchor.UpperCenter, UiSprites.Teal);
         title.text = "ЖУРНАЛ ЗАДАНИЙ";
-        UiSprites.Stretch(title.rectTransform, 220f, 400f, 220f, 0f);
+        UiSprites.Stretch(title.rectTransform, 280f, 372f, 280f, 0f);
 
         journalText = UiSprites.Label(journalPanel.transform, "JournalText", 24, TextAnchor.UpperLeft, UiSprites.Ink);
-        UiSprites.Stretch(journalText.rectTransform, 220f, 55f, 220f, 80f);
+        UiSprites.Stretch(journalText.rectTransform, 290f, 60f, 290f, 105f);
 
         journalText.text = Game.JournalText();
         journalPanel.SetActive(false);
+        journalBack.SetActive(false);
     }
 
     void BuildPause(Transform root)
     {
-        // широкая панель-свиток, кнопки в один ряд — так пропорции картинки сохраняются
+        pauseBack = Back(root, "PauseBack");
         pausePanel = UiSprites.Card(root, "Pause", "dialog-panel", new Vector2(1320f, 470f), Vector2.zero);
 
         var title = UiSprites.Label(pausePanel.transform, "PauseTitle", 40, TextAnchor.UpperCenter, UiSprites.Teal);
         title.text = "ПАУЗА";
-        UiSprites.Stretch(title.rectTransform, 220f, 372f, 220f, 0f);
+        UiSprites.Stretch(title.rectTransform, 240f, 350f, 240f, 0f);
 
-        UiSprites.Button(pausePanel.transform, "Продолжить", new Vector2(400f, 140f), new Vector2(-420f, -60f), TogglePause, 24);
-        UiSprites.Button(pausePanel.transform, "Управление", new Vector2(400f, 140f), new Vector2(0f, -60f), Controls.Show, 24);
-        UiSprites.Button(pausePanel.transform, "В главное меню", new Vector2(400f, 140f), new Vector2(420f, -60f), () =>
+        UiSprites.Button(pausePanel.transform, "Продолжить", new Vector2(380f, 130f), new Vector2(-400f, -60f), TogglePause, 24, 45f);
+        UiSprites.Button(pausePanel.transform, "Управление", new Vector2(380f, 130f), new Vector2(0f, -60f), Controls.Show, 24, 45f);
+        UiSprites.Button(pausePanel.transform, "В главное меню", new Vector2(380f, 130f), new Vector2(400f, -60f), () =>
         {
             Time.timeScale = 1f;
             Loading.Load("MainMenu");
-        }, 22);
+        }, 20, 40f);
 
         pausePanel.SetActive(false);
+        pauseBack.SetActive(false);
+    }
+
+    // Затемнение на весь экран под окном, чтобы мир не мешал читать.
+    static GameObject Back(Transform root, string name)
+    {
+        var go = new GameObject(name);
+        go.transform.SetParent(root, false);
+        var image = go.AddComponent<Image>();
+        image.color = new Color(0f, 0f, 0f, 0.45f);
+        image.raycastTarget = false;
+        UiSprites.Stretch(image.rectTransform, 0f, 0f, 0f, 0f);
+        return go;
     }
 }

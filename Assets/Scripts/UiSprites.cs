@@ -113,8 +113,8 @@ public static class UiSprites
         rect.offsetMax = new Vector2(-right, -top);
     }
 
-    // Кнопка: картинка + подпись. Отступы по бокам, чтобы текст не лез в орнамент.
-    public static Button Button(Transform parent, string label, Vector2 size, Vector2 position, UnityAction action, int fontSize = 26)
+    // Кнопка: картинка + подпись.
+    public static Button Button(Transform parent, string label, Vector2 size, Vector2 position, UnityAction action, int fontSize = 26, float padding = 60f)
     {
         var go = new GameObject("Button " + label);
         go.transform.SetParent(parent, false);
@@ -137,7 +137,7 @@ public static class UiSprites
 
         var text = Label(go.transform, "Label", fontSize, TextAnchor.MiddleCenter, Ink);
         text.text = label;
-        Stretch(text.rectTransform, 70f, 6f, 70f, 6f);
+        Stretch(text.rectTransform, padding, 6f, padding, 6f);
 
         return button;
     }

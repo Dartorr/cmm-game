@@ -29,7 +29,7 @@ public class Toast : MonoBehaviour
     {
         var canvas = UiSprites.Canvas("ToastCanvas", transform, 40);
 
-        panel = UiSprites.Card(canvas.transform, "Panel", "hint-pill", new Vector2(900f, 320f), new Vector2(0f, 190f));
+        panel = UiSprites.Card(canvas.transform, "Panel", "hint-pill", new Vector2(900f, 320f), new Vector2(0f, 40f));
 
         label = UiSprites.Label(panel.transform, "Label", 28, TextAnchor.MiddleCenter, UiSprites.Cream);
         UiSprites.Stretch(label.rectTransform, 130f, 84f, 130f, 84f);

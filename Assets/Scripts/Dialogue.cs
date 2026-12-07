@@ -154,35 +154,37 @@ public class Dialogue : MonoBehaviour
         rect.anchorMin = new Vector2(0f, 0f);
         rect.anchorMax = new Vector2(1f, 0f);
         rect.pivot = new Vector2(0.5f, 0f);
-        rect.sizeDelta = new Vector2(-180f, 380f);
-        rect.anchoredPosition = new Vector2(0f, 24f);
+        rect.sizeDelta = new Vector2(-260f, 400f);
+        rect.anchoredPosition = new Vector2(0f, 20f);
 
-        speakerText = MakeText(panel.transform, 30, TextAnchor.UpperLeft, UiSprites.Teal);
-        speakerText.rectTransform.anchorMin = new Vector2(0f, 1f);
-        speakerText.rectTransform.anchorMax = new Vector2(1f, 1f);
-        speakerText.rectTransform.pivot = new Vector2(0.5f, 1f);
-        speakerText.rectTransform.offsetMin = new Vector2(170f, 0f);
-        speakerText.rectTransform.offsetMax = new Vector2(-170f, 0f);
-        speakerText.rectTransform.sizeDelta = new Vector2(-340f, 44f);
-        speakerText.rectTransform.anchoredPosition = new Vector2(0f, -28f);
+        // имя говорящего на отдельной плашке, как кнопка
+        var speakerCard = UiSprites.Card(panel.transform, "SpeakerCard", "panel-button", new Vector2(430f, 110f), Vector2.zero);
+        var speakerRect = speakerCard.GetComponent<RectTransform>();
+        speakerRect.anchorMin = new Vector2(0f, 1f);
+        speakerRect.anchorMax = new Vector2(0f, 1f);
+        speakerRect.pivot = new Vector2(0f, 1f);
+        speakerRect.anchoredPosition = new Vector2(150f, -14f);
+
+        speakerText = MakeText(speakerCard.transform, 28, TextAnchor.MiddleCenter, UiSprites.Teal);
+        UiSprites.Stretch(speakerText.rectTransform, 60f, 16f, 60f, 16f);
 
         bodyText = MakeText(panel.transform, 26, TextAnchor.UpperLeft, UiSprites.Ink);
-        UiSprites.Stretch(bodyText.rectTransform, 170f, 170f, 170f, 96f);
+        UiSprites.Stretch(bodyText.rectTransform, 210f, 175f, 210f, 130f);
 
         optionsText = MakeText(panel.transform, 26, TextAnchor.LowerLeft, UiSprites.InkSoft);
         optionsText.rectTransform.anchorMin = new Vector2(0f, 0f);
         optionsText.rectTransform.anchorMax = new Vector2(1f, 0f);
         optionsText.rectTransform.pivot = new Vector2(0.5f, 0f);
-        optionsText.rectTransform.sizeDelta = new Vector2(-340f, 120f);
-        optionsText.rectTransform.anchoredPosition = new Vector2(0f, 44f);
+        optionsText.rectTransform.sizeDelta = new Vector2(-420f, 130f);
+        optionsText.rectTransform.anchoredPosition = new Vector2(0f, 58f);
 
         var hint = MakeText(panel.transform, 18, TextAnchor.LowerCenter, new Color(0.46f, 0.37f, 0.27f));
         hint.text = "Пробел — продолжить   ·   цифры 1–4 или клик — выбор ответа   ·   Esc — закрыть";
         hint.rectTransform.anchorMin = new Vector2(0f, 0f);
         hint.rectTransform.anchorMax = new Vector2(1f, 0f);
         hint.rectTransform.pivot = new Vector2(0.5f, 0f);
-        hint.rectTransform.sizeDelta = new Vector2(-340f, 28f);
-        hint.rectTransform.anchoredPosition = new Vector2(0f, 10f);
+        hint.rectTransform.sizeDelta = new Vector2(-420f, 30f);
+        hint.rectTransform.anchoredPosition = new Vector2(0f, 16f);
 
         panel.SetActive(false);
     }
