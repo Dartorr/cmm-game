@@ -100,31 +100,37 @@ public class Intro : MonoBehaviour
     {
         var canvas = UiSprites.Canvas("IntroCanvas", transform, 55);
 
-        // затемнение на весь экран, чтобы меню не просвечивало
+        // корень: затемнение + книга. Скрываем корень целиком, иначе затемнение
+        // остаётся висеть после закрытия книги.
+        panel = new GameObject("IntroRoot");
+        panel.transform.SetParent(canvas.transform, false);
+        var rootRect = panel.AddComponent<RectTransform>();
+        UiSprites.Stretch(rootRect, 0f, 0f, 0f, 0f);
+
         var backdrop = new GameObject("Backdrop");
-        backdrop.transform.SetParent(canvas.transform, false);
+        backdrop.transform.SetParent(panel.transform, false);
         var dark = backdrop.AddComponent<Image>();
-        dark.color = new Color(0.05f, 0.04f, 0.06f, 0.92f);
+        dark.color = new Color(0.05f, 0.04f, 0.06f, 0.95f);
         UiSprites.Stretch(dark.rectTransform, 0f, 0f, 0f, 0f);
 
-        panel = UiSprites.Card(canvas.transform, "Book", "book-spread", new Vector2(1720f, 980f), Vector2.zero);
+        var book = UiSprites.Card(panel.transform, "Book", "book-spread", new Vector2(1720f, 980f), Vector2.zero);
 
-        leftPage = UiSprites.Label(panel.transform, "Left", 28, TextAnchor.UpperLeft, UiSprites.Ink);
-        leftPage.rectTransform.anchorMin = new Vector2(0.10f, 0.24f);
+        leftPage = UiSprites.Label(book.transform, "Left", 26, TextAnchor.UpperLeft, UiSprites.Ink);
+        leftPage.rectTransform.anchorMin = new Vector2(0.10f, 0.26f);
         leftPage.rectTransform.anchorMax = new Vector2(0.47f, 0.80f);
         leftPage.rectTransform.offsetMin = Vector2.zero;
         leftPage.rectTransform.offsetMax = Vector2.zero;
 
-        rightPage = UiSprites.Label(panel.transform, "Right", 28, TextAnchor.UpperLeft, UiSprites.Ink);
-        rightPage.rectTransform.anchorMin = new Vector2(0.53f, 0.24f);
+        rightPage = UiSprites.Label(book.transform, "Right", 26, TextAnchor.UpperLeft, UiSprites.Ink);
+        rightPage.rectTransform.anchorMin = new Vector2(0.53f, 0.26f);
         rightPage.rectTransform.anchorMax = new Vector2(0.90f, 0.80f);
         rightPage.rectTransform.offsetMin = Vector2.zero;
         rightPage.rectTransform.offsetMax = Vector2.zero;
 
-        var button = UiSprites.Button(panel.transform, "Далее", new Vector2(400f, 84f), Vector2.zero, Next, 28);
+        var button = UiSprites.Button(book.transform, "Далее", new Vector2(400f, 150f), Vector2.zero, Next, 26);
         var buttonRect = button.GetComponent<RectTransform>();
-        buttonRect.anchorMin = new Vector2(0.60f, 0.08f);
-        buttonRect.anchorMax = new Vector2(0.60f, 0.08f);
+        buttonRect.anchorMin = new Vector2(0.68f, 0.10f);
+        buttonRect.anchorMax = new Vector2(0.68f, 0.10f);
         buttonRect.pivot = new Vector2(0.5f, 0.5f);
         buttonRect.anchoredPosition = Vector2.zero;
 

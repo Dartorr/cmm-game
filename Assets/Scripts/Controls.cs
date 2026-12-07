@@ -62,13 +62,13 @@ public class Controls : MonoBehaviour
     {
         var canvas = UiSprites.Canvas("ControlsCanvas", transform, 60);
 
-        panel = UiSprites.Card(canvas.transform, "Panel", "dialog-panel", new Vector2(1440f, 820f), Vector2.zero);
+        panel = UiSprites.Card(canvas.transform, "Panel", "dialog-panel", new Vector2(1520f, 620f), Vector2.zero);
 
-        var title = UiSprites.Label(panel.transform, "Title", 40, TextAnchor.UpperCenter, UiSprites.Teal);
+        var title = UiSprites.Label(panel.transform, "Title", 38, TextAnchor.UpperCenter, UiSprites.Teal);
         title.text = "УПРАВЛЕНИЕ";
-        UiSprites.Stretch(title.rectTransform, 200f, 742f, 200f, 0f);
+        UiSprites.Stretch(title.rectTransform, 240f, 528f, 240f, 0f);
 
-        var body = UiSprites.Label(panel.transform, "Body", 26, TextAnchor.UpperLeft, UiSprites.Ink);
+        var body = UiSprites.Label(panel.transform, "Body", 24, TextAnchor.UpperLeft, UiSprites.Ink);
         body.text =
             "Движение\n" +
             "      WASD — ходьба      Shift — бег (с ним легче прыгать)      Пробел — прыжок\n" +
@@ -82,9 +82,9 @@ public class Controls : MonoBehaviour
             "      Tab — скрыть или показать трекер      J — полный журнал заданий\n\n" +
             "Меню\n" +
             "      Esc — пауза      F1 — это окно";
-        UiSprites.Stretch(body.rectTransform, 200f, 150f, 200f, 150f);
+        UiSprites.Stretch(body.rectTransform, 250f, 190f, 250f, 100f);
 
-        UiSprites.Button(panel.transform, "Назад", new Vector2(420f, 84f), new Vector2(0f, -330f), Close);
+        UiSprites.Button(panel.transform, "Назад", new Vector2(460f, 160f), new Vector2(0f, -205f), Close, 26);
 
         panel.SetActive(false);
     }

@@ -15,75 +15,44 @@ public class Menu : MonoBehaviour
 
     void Build()
     {
-        // подсказку из старой сцены убираем, кнопки рисуем сами
-        var oldHint = GameObject.Find("Hint");
-        if (oldHint != null) Destroy(oldHint);
+        // старую канву из сцены гасим и рисуем меню на своей
+        var baked = GameObject.Find("Canvas");
+        if (baked != null) baked.SetActive(false);
 
-        var canvas = GameObject.Find("Canvas");
-        if (canvas == null)
-        {
-            UiSprites.Canvas("Canvas", null, 0);
-            canvas = GameObject.Find("Canvas");
-        }
-
-        // приводим существующую канву к общему масштабу
-        var scaler = canvas.GetComponent<CanvasScaler>();
-        if (scaler == null) scaler = canvas.AddComponent<CanvasScaler>();
-        scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-        scaler.referenceResolution = UiSprites.Reference;
-        scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
-        scaler.matchWidthOrHeight = 0.5f;
-
-        Game.Reset();
-
-        MakeBackground(canvas.transform);
-        MakeTitle(canvas.transform);
-
+        var canvas = UiSprites.Canvas("MenuCanvas", null, 1);
         var root = canvas.transform;
-        UiSprites.Button(root, "Новая игра", new Vector2(520f, 104f), new Vector2(-520f, 60f), StartGame, 30);
-        UiSprites.Button(root, "Управление", new Vector2(520f, 104f), new Vector2(-520f, -70f), Controls.Show, 30);
-        UiSprites.Button(root, "Выход", new Vector2(520f, 104f), new Vector2(-520f, -200f), Quit, 30);
+
+        MakeBackground(root);
+        MakeTitle(root);
+
+        UiSprites.Button(root, "Новая игра", new Vector2(560f, 195f), new Vector2(-540f, 60f), StartGame, 30);
+        UiSprites.Button(root, "Управление", new Vector2(560f, 195f), new Vector2(-540f, -160f), Controls.Show, 30);
+        UiSprites.Button(root, "Выход", new Vector2(560f, 195f), new Vector2(-540f, -380f), Quit, 30);
 
         Bootstrap.EnsureEventSystem();
     }
 
-    // Заголовок на светлой картинке: тёмный цвет и светлая тень, иначе не читается.
+    // Заголовок поверх картинки: светлый с тенью.
     static void MakeTitle(Transform canvas)
     {
-        var title = GameObject.Find("Title");
-        if (title == null) return;
+        var title = UiSprites.Label(canvas, "Title", 96, TextAnchor.UpperCenter, UiSprites.Cream);
+        title.text = "КНИГА ПУТИ";
 
-        var text = title.GetComponent<Text>();
-        if (text != null)
-        {
-            text.color = UiSprites.Cream;
-            text.fontSize = 96;
-        }
+        var shadow = title.gameObject.AddComponent<Shadow>();
+        shadow.effectColor = new Color(0.12f, 0.2f, 0.25f, 0.8f);
+        shadow.effectDistance = new Vector2(4f, -4f);
 
-        if (title.GetComponent<Shadow>() == null)
-        {
-            var shadow = title.AddComponent<Shadow>();
-            shadow.effectColor = new Color(0.12f, 0.2f, 0.25f, 0.75f);
-            shadow.effectDistance = new Vector2(3f, -3f);
-        }
-
-        var rect = title.GetComponent<RectTransform>();
+        var rect = title.rectTransform;
         rect.anchorMin = new Vector2(0f, 1f);
         rect.anchorMax = new Vector2(1f, 1f);
         rect.pivot = new Vector2(0.5f, 1f);
-        rect.sizeDelta = new Vector2(0f, 220f);
-        rect.anchoredPosition = new Vector2(0f, -90f);
-
-        var label = title.GetComponent<Text>();
-        if (label != null) label.alignment = TextAnchor.UpperCenter;
+        rect.sizeDelta = new Vector2(0f, 180f);
+        rect.anchoredPosition = new Vector2(0f, -70f);
     }
 
     // Картинка на весь экран вместо трёхмерной сцены.
     static void MakeBackground(Transform canvas)
     {
-        var old = GameObject.Find("Background");
-        if (old != null) return;
-
         var go = new GameObject("Background");
         go.transform.SetParent(canvas, false);
         go.transform.SetAsFirstSibling();

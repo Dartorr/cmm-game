@@ -25,27 +25,16 @@ public static class UiSprites
         var texture = Resources.Load<Texture2D>("UI/" + name);
         if (texture == null)
         {
+            Debug.LogWarning("Нет картинки интерфейса: Resources/UI/" + name);
             cache[name] = null;
             return null;
         }
 
-        // Границы (9-slice): углы с орнаментом остаются целыми при любом размере панели.
-        var border = BorderFor(name);
-        var sprite = border == Vector4.zero
-            ? Sprite.Create(texture, new Rect(0f, 0f, texture.width, texture.height), new Vector2(0.5f, 0.5f))
-            : Sprite.Create(texture, new Rect(0f, 0f, texture.width, texture.height), new Vector2(0.5f, 0.5f),
-                            100f, 0, SpriteMeshType.FullRect, border);
-
+        // Без 9-slice: если границы больше размера элемента, Unity не рисует картинку вовсе.
+        // Поэтому элементы интерфейса подбираются под пропорции спрайта.
+        var sprite = Sprite.Create(texture, new Rect(0f, 0f, texture.width, texture.height), new Vector2(0.5f, 0.5f));
         cache[name] = sprite;
         return sprite;
-    }
-
-    static Vector4 BorderFor(string name)
-    {
-        if (name == "panel-button") return new Vector4(300f, 60f, 300f, 60f);
-        if (name == "dialog-panel") return new Vector4(300f, 60f, 300f, 60f);
-        if (name == "hint-pill") return new Vector4(330f, 22f, 330f, 22f);
-        return Vector4.zero;
     }
 
     // Канвас с правильным масштабом и Raycaster по умолчанию.
@@ -77,7 +66,7 @@ public static class UiSprites
         if (sprite != null)
         {
             image.sprite = sprite;
-            image.type = sprite.border == Vector4.zero ? Image.Type.Simple : Image.Type.Sliced;
+            image.type = Image.Type.Simple;
         }
         image.color = tint;
         return image;

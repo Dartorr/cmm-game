@@ -106,18 +106,29 @@ public class CoverPuzzle : MonoBehaviour
         dark.color = new Color(0.05f, 0.04f, 0.06f, 0.75f);
         UiSprites.Stretch(dark.rectTransform, 0f, 0f, 0f, 0f);
 
-        panel = UiSprites.Card(canvas.transform, "Panel", "panel-button", new Vector2(1020f, 1010f), Vector2.zero);
+        // простая тёмная карточка: список из девяти картинок, без растягивания пергамента
+        panel = new GameObject("Panel");
+        panel.transform.SetParent(canvas.transform, false);
+        var background = panel.AddComponent<Image>();
+        background.color = new Color(0.10f, 0.14f, 0.17f, 0.97f);
 
-        var title = UiSprites.Label(panel.transform, "Title", 34, TextAnchor.UpperCenter, UiSprites.Teal);
+        var panelRect = background.rectTransform;
+        panelRect.anchorMin = new Vector2(0.5f, 0.5f);
+        panelRect.anchorMax = new Vector2(0.5f, 0.5f);
+        panelRect.pivot = new Vector2(0.5f, 0.5f);
+        panelRect.sizeDelta = new Vector2(900f, 900f);
+        panelRect.anchoredPosition = Vector2.zero;
+
+        var title = UiSprites.Label(panel.transform, "Title", 32, TextAnchor.UpperCenter, UiSprites.Cream);
         title.text = "Собери картинку с указателя";
-        UiSprites.Stretch(title.rectTransform, 200f, 930f, 200f, 0f);
+        UiSprites.Stretch(title.rectTransform, 60f, 830f, 60f, 0f);
 
-        var hint = UiSprites.Label(panel.transform, "Hint", 22, TextAnchor.LowerCenter, UiSprites.InkSoft);
+        var hint = UiSprites.Label(panel.transform, "Hint", 22, TextAnchor.LowerCenter, new Color(0.85f, 0.82f, 0.74f));
         hint.text = "Клик по кусочку — поворот на 90°   ·   Esc — закрыть";
         hint.rectTransform.anchorMin = new Vector2(0f, 0f);
         hint.rectTransform.anchorMax = new Vector2(1f, 0f);
         hint.rectTransform.pivot = new Vector2(0.5f, 0f);
-        hint.rectTransform.sizeDelta = new Vector2(-400f, 36f);
+        hint.rectTransform.sizeDelta = new Vector2(-120f, 36f);
         hint.rectTransform.anchoredPosition = new Vector2(0f, 40f);
 
         var grid = new GameObject("Grid");
@@ -128,7 +139,6 @@ public class CoverPuzzle : MonoBehaviour
         gridRect.pivot = new Vector2(0.5f, 0.5f);
         gridRect.sizeDelta = new Vector2(tileSize * size, tileSize * size);
         gridRect.anchoredPosition = new Vector2(0f, 0f);
-
         var texture = Resources.Load<Texture2D>("UI/book-cover");
         if (texture == null)
         {
