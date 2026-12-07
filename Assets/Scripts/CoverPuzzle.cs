@@ -128,25 +128,17 @@ public class CoverPuzzle : MonoBehaviour
         hint.rectTransform.sizeDelta = new Vector2(-200f, 36f);
         hint.rectTransform.anchoredPosition = new Vector2(0f, 30f);
 
-        // сетка 3x3 на правой странице: границы в долях книги, поэтому всегда ровно три на три
+        // сетка 3x3 на правой странице: фиксированный квадрат по центру страницы
         var grid = new GameObject("Grid");
         grid.transform.SetParent(book.transform, false);
         var gridRect = grid.AddComponent<RectTransform>();
-        gridRect.anchorMin = new Vector2(0.55f, 0.19f);
-        gridRect.anchorMax = new Vector2(0.90f, 0.81f);
-        gridRect.offsetMin = Vector2.zero;
-        gridRect.offsetMax = Vector2.zero;
+        gridRect.anchorMin = new Vector2(0.72f, 0.50f);
+        gridRect.anchorMax = new Vector2(0.72f, 0.50f);
+        gridRect.pivot = new Vector2(0.5f, 0.5f);
+        gridRect.sizeDelta = new Vector2(tileSize * size, tileSize * size);
+        gridRect.anchoredPosition = Vector2.zero;
 
-        var texture = Resources.Load<Texture2D>("UI/book-cover");
-        if (texture == null)
-        {
-            Debug.LogWarning("Нет картинки обложки: Resources/UI/book-cover");
-            root.SetActive(false);
-            return;
-        }
-
-        float width = texture.width / (float)size;
-        float height = texture.height / (float)size;
+        int created = 0;
 
         for (int row = 0; row < size; row++)
         {
@@ -154,31 +146,43 @@ public class CoverPuzzle : MonoBehaviour
             {
                 int index = row * size + col;
 
+                // каждая плитка — отдельная картинка из Resources/UI, без нарезки в рантайме
+                var texture = Resources.Load<Texture2D>("UI/puzzle-" + index);
+                if (texture == null)
+                {
+                    Debug.LogWarning("Нет плитки пазла: UI/puzzle-" + index);
+                    continue;
+                }
+
                 var tileGo = new GameObject("Tile " + index);
                 tileGo.transform.SetParent(grid.transform, false);
 
-                var rect = new Rect(col * width, texture.height - (row + 1) * height, width, height);
-                var sprite = Sprite.Create(texture, rect, new Vector2(0.5f, 0.5f));
+                var sprite = Sprite.Create(texture, new Rect(0f, 0f, texture.width, texture.height), new Vector2(0.5f, 0.5f));
 
                 var image = tileGo.AddComponent<Image>();
                 image.sprite = sprite;
                 image.color = Color.white;
 
                 var tileRect = image.rectTransform;
-                tileRect.anchorMin = new Vector2(col / (float)size, 1f - (row + 1) / (float)size);
-                tileRect.anchorMax = new Vector2((col + 1) / (float)size, 1f - row / (float)size);
-                tileRect.offsetMin = Vector2.zero;
-                tileRect.offsetMax = Vector2.zero;
+                tileRect.anchorMin = new Vector2(0f, 1f);
+                tileRect.anchorMax = new Vector2(0f, 1f);
+                // пивот по центру, чтобы клик поворачивал кусочек вокруг себя
                 tileRect.pivot = new Vector2(0.5f, 0.5f);
+                tileRect.sizeDelta = new Vector2(tileSize, tileSize);
+                tileRect.anchoredPosition = new Vector2(
+                    col * tileSize + tileSize * 0.5f,
+                    -(row * tileSize + tileSize * 0.5f));
 
                 var button = tileGo.AddComponent<Button>();
                 int captured = index;
                 button.onClick.AddListener(new UnityAction(() => Rotate(captured)));
 
                 tiles[index] = image;
+                created++;
             }
         }
 
+        Debug.Log("PUZZLE tiles=" + created);
         root.SetActive(false);
     }
 }

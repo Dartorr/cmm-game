@@ -36,7 +36,7 @@ public class CupPuzzle : MonoBehaviour
         }
 
         ResetCups();
-        Toast.Show("Порядок другой: левая, правая, средняя");
+        Toast.Show("Зажечь чаши нужно в определенном порядке");
     }
 
     void ResetCups()
