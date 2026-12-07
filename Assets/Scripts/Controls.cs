@@ -7,19 +7,24 @@ public class Controls : MonoBehaviour
     public static Controls I;
     public static bool IsOpen { get { return I != null && I.open; } }
 
-    GameObject panel;
+    GameObject root;
     bool open;
     float previousTimeScale = 1f;
 
+    // Создаёт объект заранее, чтобы клавиша F1 работала в любой момент.
+    public static void Prepare()
+    {
+        if (I != null) return;
+
+        var go = new GameObject("Controls");
+        Object.DontDestroyOnLoad(go);
+        I = go.AddComponent<Controls>();
+        I.Build();
+    }
+
     public static void Show()
     {
-        if (I == null)
-        {
-            var go = new GameObject("Controls");
-            Object.DontDestroyOnLoad(go);
-            I = go.AddComponent<Controls>();
-            I.Build();
-        }
+        Prepare();
         I.Open();
     }
 
@@ -47,7 +52,7 @@ public class Controls : MonoBehaviour
         Time.timeScale = 0f;
         Cursor.lockState = CursorLockMode.None;
         Cursor.visible = true;
-        panel.SetActive(true);
+        root.SetActive(true);
         Bootstrap.EnsureEventSystem();
     }
 
@@ -55,27 +60,33 @@ public class Controls : MonoBehaviour
     {
         open = false;
         Time.timeScale = previousTimeScale <= 0f ? 1f : previousTimeScale;
-        panel.SetActive(false);
+        root.SetActive(false);
     }
 
     void Build()
     {
         var canvas = UiSprites.Canvas("ControlsCanvas", transform, 60);
 
-        // затемнение, чтобы игра на фоне не мешала
-        var back = new GameObject("Backdrop");
-        back.transform.SetParent(canvas.transform, false);
-        var dark = back.AddComponent<Image>();
-        dark.color = new Color(0f, 0f, 0f, 0.55f);
+        // корень: затемнение и панель. Скрываем целиком, иначе затемнение остаётся.
+        root = new GameObject("ControlsRoot");
+        root.transform.SetParent(canvas.transform, false);
+        var rootRect = root.AddComponent<RectTransform>();
+        UiSprites.Stretch(rootRect, 0f, 0f, 0f, 0f);
+
+        var backdrop = new GameObject("Backdrop");
+        backdrop.transform.SetParent(root.transform, false);
+        var dark = backdrop.AddComponent<Image>();
+        dark.color = UiLayout.Backdrop;
         UiSprites.Stretch(dark.rectTransform, 0f, 0f, 0f, 0f);
 
-        panel = UiSprites.Card(canvas.transform, "Panel", "dialog-panel", new Vector2(1560f, 660f), Vector2.zero);
+        var panel = UiSprites.Card(root.transform, "Panel", "dialog-panel", new Vector2(1560f, 660f), Vector2.zero);
 
         var title = UiSprites.Label(panel.transform, "Title", 36, TextAnchor.UpperCenter, UiSprites.Teal);
         title.text = "УПРАВЛЕНИЕ";
-        UiSprites.Stretch(title.rectTransform, 280f, 566f, 280f, 0f);
+        UiSprites.Stretch(title.rectTransform,
+            UiLayout.ControlsTitleLeft, UiLayout.ControlsTitleBottom, UiLayout.ControlsTitleRight, 0f);
 
-        var body = UiSprites.Label(panel.transform, "Body", 23, TextAnchor.UpperLeft, UiSprites.Ink);
+        var body = UiSprites.Label(panel.transform, "Body", UiLayout.ControlsFontSize, TextAnchor.UpperLeft, UiSprites.Ink);
         body.text =
             "Движение\n" +
             "      WASD — ходьба      Shift — бег (с ним легче прыгать)      Пробел — прыжок\n" +
@@ -89,10 +100,11 @@ public class Controls : MonoBehaviour
             "      Tab — скрыть или показать трекер      J — полный журнал заданий\n\n" +
             "Меню\n" +
             "      Esc — пауза      F1 — это окно";
-        UiSprites.Stretch(body.rectTransform, 300f, 160f, 300f, 130f);
+        UiSprites.Stretch(body.rectTransform,
+            UiLayout.ControlsLeft, UiLayout.ControlsBottom, UiLayout.ControlsRight, UiLayout.ControlsTop);
 
         UiSprites.Button(panel.transform, "Назад", new Vector2(400f, 130f), new Vector2(0f, -240f), Close, 24, 45f);
 
-        panel.SetActive(false);
+        root.SetActive(false);
     }
 }

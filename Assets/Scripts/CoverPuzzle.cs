@@ -128,15 +128,14 @@ public class CoverPuzzle : MonoBehaviour
         hint.rectTransform.sizeDelta = new Vector2(-200f, 36f);
         hint.rectTransform.anchoredPosition = new Vector2(0f, 30f);
 
-        // сетка 3x3 на правой странице
+        // сетка 3x3 на правой странице: границы в долях книги, поэтому всегда ровно три на три
         var grid = new GameObject("Grid");
         grid.transform.SetParent(book.transform, false);
         var gridRect = grid.AddComponent<RectTransform>();
-        gridRect.anchorMin = new Vector2(0.72f, 0.50f);
-        gridRect.anchorMax = new Vector2(0.72f, 0.50f);
-        gridRect.pivot = new Vector2(0.5f, 0.5f);
-        gridRect.sizeDelta = new Vector2(tileSize * size, tileSize * size);
-        gridRect.anchoredPosition = Vector2.zero;
+        gridRect.anchorMin = new Vector2(0.55f, 0.19f);
+        gridRect.anchorMax = new Vector2(0.90f, 0.81f);
+        gridRect.offsetMin = Vector2.zero;
+        gridRect.offsetMax = Vector2.zero;
 
         var texture = Resources.Load<Texture2D>("UI/book-cover");
         if (texture == null)
@@ -166,13 +165,11 @@ public class CoverPuzzle : MonoBehaviour
                 image.color = Color.white;
 
                 var tileRect = image.rectTransform;
-                tileRect.anchorMin = new Vector2(0.5f, 0.5f);
-                tileRect.anchorMax = new Vector2(0.5f, 0.5f);
+                tileRect.anchorMin = new Vector2(col / (float)size, 1f - (row + 1) / (float)size);
+                tileRect.anchorMax = new Vector2((col + 1) / (float)size, 1f - row / (float)size);
+                tileRect.offsetMin = Vector2.zero;
+                tileRect.offsetMax = Vector2.zero;
                 tileRect.pivot = new Vector2(0.5f, 0.5f);
-                tileRect.sizeDelta = new Vector2(tileSize, tileSize);
-                tileRect.anchoredPosition = new Vector2(
-                    (col - 1) * tileSize,
-                    (1 - row) * tileSize);
 
                 var button = tileGo.AddComponent<Button>();
                 int captured = index;

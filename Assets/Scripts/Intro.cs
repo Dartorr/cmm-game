@@ -115,15 +115,15 @@ public class Intro : MonoBehaviour
 
         var book = UiSprites.Card(panel.transform, "Book", "book-spread", new Vector2(1720f, 980f), Vector2.zero);
 
-        leftPage = UiSprites.Label(book.transform, "Left", 26, TextAnchor.UpperLeft, UiSprites.Ink);
-        leftPage.rectTransform.anchorMin = new Vector2(0.10f, 0.26f);
-        leftPage.rectTransform.anchorMax = new Vector2(0.47f, 0.80f);
+        leftPage = UiSprites.Label(book.transform, "Left", UiLayout.IntroFontSize, TextAnchor.UpperLeft, UiSprites.Ink);
+        leftPage.rectTransform.anchorMin = UiLayout.IntroLeftMin;
+        leftPage.rectTransform.anchorMax = UiLayout.IntroLeftMax;
         leftPage.rectTransform.offsetMin = Vector2.zero;
         leftPage.rectTransform.offsetMax = Vector2.zero;
 
-        rightPage = UiSprites.Label(book.transform, "Right", 26, TextAnchor.UpperLeft, UiSprites.Ink);
-        rightPage.rectTransform.anchorMin = new Vector2(0.53f, 0.26f);
-        rightPage.rectTransform.anchorMax = new Vector2(0.90f, 0.80f);
+        rightPage = UiSprites.Label(book.transform, "Right", UiLayout.IntroFontSize, TextAnchor.UpperLeft, UiSprites.Ink);
+        rightPage.rectTransform.anchorMin = UiLayout.IntroRightMin;
+        rightPage.rectTransform.anchorMax = UiLayout.IntroRightMax;
         rightPage.rectTransform.offsetMin = Vector2.zero;
         rightPage.rectTransform.offsetMax = Vector2.zero;
 

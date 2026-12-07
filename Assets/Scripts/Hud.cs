@@ -58,6 +58,7 @@ public class Hud : MonoBehaviour
 
         BuildJournal(root);
         BuildPause(root);
+        Controls.Prepare();
 
         // короткая памятка при входе на уровень
         Toast.Show("Shift — бег   ·   Tab — трекер   ·   J — журнал   ·   F1 — управление", 6f);
@@ -130,20 +131,38 @@ public class Hud : MonoBehaviour
 
     void BuildPause(Transform root)
     {
+        // простое затенение и кнопки, без пергамента
         pauseBack = Back(root, "PauseBack");
-        pausePanel = UiSprites.Card(root, "Pause", "dialog-panel", new Vector2(1320f, 470f), Vector2.zero);
 
-        var title = UiSprites.Label(pausePanel.transform, "PauseTitle", 40, TextAnchor.UpperCenter, UiSprites.Teal);
+        pausePanel = new GameObject("Pause");
+        pausePanel.transform.SetParent(root, false);
+        var pauseRect = pausePanel.AddComponent<RectTransform>();
+        pauseRect.anchorMin = new Vector2(0.5f, 0.5f);
+        pauseRect.anchorMax = new Vector2(0.5f, 0.5f);
+        pauseRect.pivot = new Vector2(0.5f, 0.5f);
+        pauseRect.sizeDelta = new Vector2(900f, 520f);
+        pauseRect.anchoredPosition = Vector2.zero;
+
+        var title = UiSprites.Label(pausePanel.transform, "PauseTitle", 56, TextAnchor.UpperCenter, UiSprites.Cream);
         title.text = "ПАУЗА";
-        UiSprites.Stretch(title.rectTransform, 240f, 350f, 240f, 0f);
+        var titleRect = title.rectTransform;
+        titleRect.anchorMin = new Vector2(0f, 1f);
+        titleRect.anchorMax = new Vector2(1f, 1f);
+        titleRect.pivot = new Vector2(0.5f, 1f);
+        titleRect.sizeDelta = new Vector2(0f, 90f);
+        titleRect.anchoredPosition = new Vector2(0f, -20f);
 
-        UiSprites.Button(pausePanel.transform, "Продолжить", new Vector2(380f, 130f), new Vector2(-400f, -60f), TogglePause, 24, 45f);
-        UiSprites.Button(pausePanel.transform, "Управление", new Vector2(380f, 130f), new Vector2(0f, -60f), Controls.Show, 24, 45f);
-        UiSprites.Button(pausePanel.transform, "В главное меню", new Vector2(380f, 130f), new Vector2(400f, -60f), () =>
+        var shadow = title.gameObject.AddComponent<Shadow>();
+        shadow.effectColor = new Color(0f, 0f, 0f, 0.8f);
+        shadow.effectDistance = new Vector2(2f, -2f);
+
+        UiSprites.Button(pausePanel.transform, "Продолжить", new Vector2(460f, 140f), new Vector2(0f, 30f), TogglePause, 28, 50f);
+        UiSprites.Button(pausePanel.transform, "Управление", new Vector2(460f, 140f), new Vector2(0f, -130f), Controls.Show, 28, 50f);
+        UiSprites.Button(pausePanel.transform, "В главное меню", new Vector2(460f, 140f), new Vector2(0f, -290f), () =>
         {
             Time.timeScale = 1f;
             Loading.Load("MainMenu");
-        }, 20, 40f);
+        }, 24, 45f);
 
         pausePanel.SetActive(false);
         pauseBack.SetActive(false);

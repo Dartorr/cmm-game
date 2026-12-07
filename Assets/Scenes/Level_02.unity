@@ -322,8 +322,28 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 7580382571218923844, guid: 6355ba13616f2d24fa80b34f09550dfb, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 356508378}
   m_SourcePrefab: {fileID: 100100000, guid: 6355ba13616f2d24fa80b34f09550dfb, type: 3}
+--- !u!1 &356508377 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 7580382571218923844, guid: 6355ba13616f2d24fa80b34f09550dfb, type: 3}
+  m_PrefabInstance: {fileID: 356508376}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &356508378
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 356508377}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bd5c87e4677c8584eb4c115b8c9386f8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PuzzlePlatform
 --- !u!1001 &382859464
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -1730,8 +1750,28 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 7580382571218923844, guid: 6355ba13616f2d24fa80b34f09550dfb, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1953680472}
   m_SourcePrefab: {fileID: 100100000, guid: 6355ba13616f2d24fa80b34f09550dfb, type: 3}
+--- !u!1 &1953680471 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 7580382571218923844, guid: 6355ba13616f2d24fa80b34f09550dfb, type: 3}
+  m_PrefabInstance: {fileID: 1953680470}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1953680472
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1953680471}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bd5c87e4677c8584eb4c115b8c9386f8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PuzzlePlatform
 --- !u!1001 &1956874870
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -1787,8 +1827,28 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 7580382571218923844, guid: 6355ba13616f2d24fa80b34f09550dfb, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1956874872}
   m_SourcePrefab: {fileID: 100100000, guid: 6355ba13616f2d24fa80b34f09550dfb, type: 3}
+--- !u!1 &1956874871 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 7580382571218923844, guid: 6355ba13616f2d24fa80b34f09550dfb, type: 3}
+  m_PrefabInstance: {fileID: 1956874870}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1956874872
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1956874871}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bd5c87e4677c8584eb4c115b8c9386f8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PuzzlePlatform
 --- !u!1 &2037453578
 GameObject:
   m_ObjectHideFlags: 0
@@ -2009,8 +2069,28 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 7580382571218923844, guid: 6355ba13616f2d24fa80b34f09550dfb, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2046004545}
   m_SourcePrefab: {fileID: 100100000, guid: 6355ba13616f2d24fa80b34f09550dfb, type: 3}
+--- !u!1 &2046004544 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 7580382571218923844, guid: 6355ba13616f2d24fa80b34f09550dfb, type: 3}
+  m_PrefabInstance: {fileID: 2046004543}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &2046004545
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2046004544}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bd5c87e4677c8584eb4c115b8c9386f8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PuzzlePlatform
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
