@@ -67,7 +67,7 @@ public class Player : MonoBehaviour
     void Update()
     {
         // Пока открыт диалог, пауза, книга или окно управления — игрок стоит.
-        if (Dialogue.IsOpen || Hud.IsPaused || Intro.IsOpen || Controls.IsOpen)
+        if (Dialogue.IsOpen || Hud.IsPaused || Intro.IsOpen || Controls.IsOpen || CoverPuzzle.IsOpen)
         {
             near = null;
             return;

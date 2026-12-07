@@ -18,6 +18,7 @@ public static class Game
     public static bool gateOpen;
     public static bool passedGate;
     public static bool cupsSolved;
+    public static bool puzzleSolved;
     public static bool talkedToOwner;
 
     public static void Reset()
@@ -31,6 +32,7 @@ public static class Game
         gateOpen = false;
         passedGate = false;
         cupsSolved = false;
+        puzzleSolved = false;
         talkedToOwner = false;
     }
 
@@ -39,9 +41,9 @@ public static class Game
     {
         if (SceneManager.GetActiveScene().name == "Level_02")
         {
-            return talkedToOwner
-                ? "Вы добрались до Старца"
-                : "Дойти до Старца на верхней площадке";
+            if (talkedToOwner) return "Вы добрались до Старца";
+            if (!puzzleSolved) return "Починить указатель на стартовой площадке";
+            return "Подняться к Старцу по платформам";
         }
 
         if (lanternQuest == 0) return "Поговорить с садовником";

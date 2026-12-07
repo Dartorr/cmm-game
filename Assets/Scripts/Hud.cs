@@ -81,6 +81,7 @@ public class Hud : MonoBehaviour
         {
             if (journalOpen) ToggleJournal();
             else if (Controls.IsOpen) Controls.Hide();
+            else if (CoverPuzzle.IsOpen) { }
             else if (!Intro.IsOpen) TogglePause();
         }
     }
