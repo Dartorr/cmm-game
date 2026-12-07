@@ -117,14 +117,14 @@ public class Hud : MonoBehaviour
     void BuildJournal(Transform root)
     {
         journalBack = Back(root, "JournalBack");
-        journalPanel = UiSprites.Card(root, "Journal", "dialog-panel", new Vector2(1320f, 470f), Vector2.zero);
+        journalPanel = UiSprites.Card(root, "Journal", "dialog-panel", new Vector2(1320f, 520f), Vector2.zero);
 
-        var title = UiSprites.Label(journalPanel.transform, "Title", 30, TextAnchor.UpperCenter, UiSprites.Teal);
+        var title = UiSprites.Label(journalPanel.transform, "Title", 30, TextAnchor.UpperLeft, UiSprites.Teal);
         title.text = "ЖУРНАЛ ЗАДАНИЙ";
-        UiSprites.Stretch(title.rectTransform, 280f, 372f, 280f, 0f);
+        Place(title.rectTransform, 290f, -110f, 740f, 50f);
 
         journalText = UiSprites.Label(journalPanel.transform, "JournalText", 24, TextAnchor.UpperLeft, UiSprites.Ink);
-        UiSprites.Stretch(journalText.rectTransform, 290f, 60f, 290f, 105f);
+        Place(journalText.rectTransform, 290f, -175f, 740f, 225f);
 
         journalText.text = Game.JournalText();
         journalPanel.SetActive(false);
@@ -168,6 +168,16 @@ public class Hud : MonoBehaviour
 
         pausePanel.SetActive(false);
         pauseBack.SetActive(false);
+    }
+
+    // Раскладка от верхнего левого угла панели, с учётом полей орнамента.
+    static void Place(RectTransform rect, float x, float y, float width, float height)
+    {
+        rect.anchorMin = new Vector2(0f, 1f);
+        rect.anchorMax = new Vector2(0f, 1f);
+        rect.pivot = new Vector2(0f, 1f);
+        rect.sizeDelta = new Vector2(width, height);
+        rect.anchoredPosition = new Vector2(x, y);
     }
 
     // Затемнение на весь экран под окном, чтобы мир не мешал читать.

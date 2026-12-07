@@ -15,16 +15,18 @@ public static class UiLayout
     public static readonly Vector2 IntroRightMax = new Vector2(0.90f, 0.80f);
 
     // ─── Окно «Управление» ──────────────────────────────────────────────
+    // Координаты от левого верхнего угла панели: x вправо, y вниз (поэтому отрицательный).
     public const int ControlsFontSize = 23;
 
-    public const float ControlsLeft = 300f;
-    public const float ControlsBottom = 50f;
-    public const float ControlsRight = 300f;
-    public const float ControlsTop = 50f;
+    public const float ControlsTitleX = 290f;
+    public const float ControlsTitleY = -110f;
+    public const float ControlsTitleW = 980f;
+    public const float ControlsTitleH = 60f;
 
-    public const float ControlsTitleBottom = 566f;
-    public const float ControlsTitleLeft = 280f;
-    public const float ControlsTitleRight = 280f;
+    public const float ControlsTextX = 300f;
+    public const float ControlsTextY = -190f;
+    public const float ControlsTextW = 960f;
+    public const float ControlsTextH = 350f;
 
     // ─── Общее ──────────────────────────────────────────────────────────
     public static readonly Color Backdrop = new Color(0f, 0f, 0f, 0.55f);

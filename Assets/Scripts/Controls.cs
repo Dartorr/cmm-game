@@ -79,12 +79,11 @@ public class Controls : MonoBehaviour
         dark.color = UiLayout.Backdrop;
         UiSprites.Stretch(dark.rectTransform, 0f, 0f, 0f, 0f);
 
-        var panel = UiSprites.Card(root.transform, "Panel", "dialog-panel", new Vector2(1560f, 660f), Vector2.zero);
+        var panel = UiSprites.Card(root.transform, "Panel", "dialog-panel", new Vector2(1560f, 760f), Vector2.zero);
 
-        var title = UiSprites.Label(panel.transform, "Title", 36, TextAnchor.UpperCenter, UiSprites.Teal);
+        var title = UiSprites.Label(panel.transform, "Title", 36, TextAnchor.UpperLeft, UiSprites.Teal);
         title.text = "УПРАВЛЕНИЕ";
-        UiSprites.Stretch(title.rectTransform,
-            UiLayout.ControlsTitleLeft, UiLayout.ControlsTitleBottom, UiLayout.ControlsTitleRight, 0f);
+        Place(title.rectTransform, UiLayout.ControlsTitleX, UiLayout.ControlsTitleY, UiLayout.ControlsTitleW, UiLayout.ControlsTitleH);
 
         var body = UiSprites.Label(panel.transform, "Body", UiLayout.ControlsFontSize, TextAnchor.UpperLeft, UiSprites.Ink);
         body.text =
@@ -100,11 +99,20 @@ public class Controls : MonoBehaviour
             "      Tab — скрыть или показать трекер      J — полный журнал заданий\n\n" +
             "Меню\n" +
             "      Esc — пауза      F1 — это окно";
-        UiSprites.Stretch(body.rectTransform,
-            UiLayout.ControlsLeft, UiLayout.ControlsBottom, UiLayout.ControlsRight, UiLayout.ControlsTop);
+        Place(body.rectTransform, UiLayout.ControlsTextX, UiLayout.ControlsTextY, UiLayout.ControlsTextW, UiLayout.ControlsTextH);
 
-        UiSprites.Button(panel.transform, "Назад", new Vector2(400f, 130f), new Vector2(0f, -240f), Close, 24, 45f);
+        UiSprites.Button(panel.transform, "Назад", new Vector2(400f, 120f), new Vector2(0f, -210f), Close, 24, 45f);
 
         root.SetActive(false);
+    }
+
+    // Раскладка от верхнего левого угла панели.
+    static void Place(RectTransform rect, float x, float y, float width, float height)
+    {
+        rect.anchorMin = new Vector2(0f, 1f);
+        rect.anchorMax = new Vector2(0f, 1f);
+        rect.pivot = new Vector2(0f, 1f);
+        rect.sizeDelta = new Vector2(width, height);
+        rect.anchoredPosition = new Vector2(x, y);
     }
 }
