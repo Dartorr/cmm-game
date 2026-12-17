@@ -1,6 +1,7 @@
 using UnityEngine;
 
-// Садовый фонарь на земле. Подбирается по E, но только после разговора с садовником.
+// Садовый фонарь на земле. По E открывается книга с карточками, фонарь берётся
+// только после того, как найдены все три пары. До разговора с садовником не трогается.
 public class Lantern : Usable
 {
     public override string Hint()
@@ -16,9 +17,6 @@ public class Lantern : Usable
             return;
         }
 
-        Game.hasLantern = true;
-        Sound.Pickup();
-        Toast.Show("Подобран фонарь");
-        Destroy(gameObject);
+        LanternPuzzle.Show(gameObject);
     }
 }

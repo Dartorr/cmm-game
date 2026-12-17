@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.UI;
@@ -16,6 +17,7 @@ public class CoverPuzzle : MonoBehaviour
     readonly Image[] tiles = new Image[size * size];
     readonly int[] turns = new int[size * size];
     bool open;
+    bool solved;
 
     public static void Show()
     {
@@ -31,7 +33,7 @@ public class CoverPuzzle : MonoBehaviour
 
     void Update()
     {
-        if (open && Input.GetKeyDown(KeyCode.Escape)) Close();
+        if (open && !solved && Input.GetKeyDown(KeyCode.Escape)) Close();
     }
 
     void Open()
@@ -43,6 +45,7 @@ public class CoverPuzzle : MonoBehaviour
         }
 
         open = true;
+        solved = false;
         Cursor.lockState = CursorLockMode.None;
         Cursor.visible = true;
         root.SetActive(true);
@@ -72,6 +75,7 @@ public class CoverPuzzle : MonoBehaviour
 
     void Rotate(int index)
     {
+        if (solved) return;
         turns[index] = (turns[index] + 1) % 4;
         Apply(index);
         Sound.Beep();
@@ -91,6 +95,14 @@ public class CoverPuzzle : MonoBehaviour
             if (turns[i] != 0) return;
         }
 
+        // Даём секунду посмотреть на собранную картинку, потом закрываем книгу.
+        solved = true;
+        StartCoroutine(Finish());
+    }
+
+    IEnumerator Finish()
+    {
+        yield return new WaitForSeconds(1f);
         Close();
         Puzzle.StartPuzzle();
     }
@@ -183,6 +195,8 @@ public class CoverPuzzle : MonoBehaviour
         }
 
         Debug.Log("PUZZLE tiles=" + created);
+
+        UiSprites.Button(book.transform, "Назад", new Vector2(300f, 110f), new Vector2(-560f, -390f), Close, 24, 40f);
         root.SetActive(false);
     }
 }

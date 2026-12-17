@@ -175,10 +175,6 @@ public class Dialogue : MonoBehaviour
         optionsText = MakeText(panel.transform, 26, TextAnchor.UpperLeft, UiSprites.InkSoft);
         Place(optionsText.rectTransform, 230f, -465f, 1200f, 150f);
 
-        var hint = MakeText(panel.transform, 18, TextAnchor.UpperLeft, new Color(0.46f, 0.37f, 0.27f));
-        hint.text = "Пробел — продолжить   ·   цифры 1–4 или клик — выбор ответа   ·   Esc — закрыть";
-        Place(hint.rectTransform, 230f, -640f, 1200f, 40f);
-
         panel.SetActive(false);
     }
 

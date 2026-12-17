@@ -5904,6 +5904,7 @@ Transform:
   - {fileID: 1264873877}
   - {fileID: 247598460}
   - {fileID: 334564589}
+  - {fileID: 705795011}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &672461202
@@ -6152,6 +6153,37 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 3308071789140167272, guid: 3d9ad8c8823eb6b4a816c5366052bd6f, type: 3}
   m_PrefabInstance: {fileID: 704240208}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &705795010
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 705795011}
+  m_Layer: 0
+  m_Name: GameObject
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &705795011
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 705795010}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -3.35, y: 1, z: -41.43}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 670239027}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &708708149
 GameObject:
   m_ObjectHideFlags: 0
@@ -10010,6 +10042,7 @@ GameObject:
   - component: {fileID: 1413558415}
   - component: {fileID: 1413558414}
   - component: {fileID: 1413558413}
+  - component: {fileID: 1413558416}
   m_Layer: 0
   m_Name: Cube (1)
   m_TagString: Untagged
@@ -10047,12 +10080,12 @@ BoxCollider:
     serializedVersion: 2
     m_Bits: 0
   m_LayerOverridePriority: 0
-  m_IsTrigger: 0
+  m_IsTrigger: 1
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 14.149765, y: 100, z: 1}
-  m_Center: {x: -6.5748825, y: 0, z: 0}
+  m_Size: {x: 32.545494, y: 2, z: 21.36226}
+  m_Center: {x: -6.73902, y: 0, z: -10.181107}
 --- !u!23 &1413558414
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -10110,6 +10143,19 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1413558411}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!114 &1413558416
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1413558411}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 31d8227ea7d7f522fba90878c21920c0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TeleportZone
+  target: {fileID: 705795011}
 --- !u!1 &1433408655
 GameObject:
   m_ObjectHideFlags: 0
@@ -10319,6 +10365,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2a76cdbf607e912488b7af8840e53c86, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Marker
+  stoneScale: 0.9
 --- !u!23 &1446841108
 MeshRenderer:
   m_ObjectHideFlags: 0

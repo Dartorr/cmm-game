@@ -81,6 +81,15 @@ public class Intro : MonoBehaviour
         Finish();
     }
 
+    void Back()
+    {
+        if (page > 0)
+        {
+            page--;
+            ShowPage();
+        }
+    }
+
     void Finish()
     {
         open = false;
@@ -135,6 +144,13 @@ public class Intro : MonoBehaviour
         buttonRect.anchoredPosition = Vector2.zero;
 
         buttonLabel = button.GetComponentInChildren<Text>();
+
+        var backButton = UiSprites.Button(book.transform, "Назад", new Vector2(300f, 120f), Vector2.zero, Back, 24);
+        var backRect = backButton.GetComponent<RectTransform>();
+        backRect.anchorMin = new Vector2(0.30f, 0.10f);
+        backRect.anchorMax = new Vector2(0.30f, 0.10f);
+        backRect.pivot = new Vector2(0.5f, 0.5f);
+        backRect.anchoredPosition = Vector2.zero;
 
         panel.SetActive(false);
     }
