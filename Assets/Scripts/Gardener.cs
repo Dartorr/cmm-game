@@ -79,41 +79,61 @@ public class Gardener : Usable
         Dialogue.Say("Садовник", new[]
         {
             "О, это же мой фонарь! Спасибо.",
-            "Теперь калитку открою — путь дальше свободен."
+            "Теперь калитку открою — путь дальше свободен.",
+            "И запомни: чаши у башни зажигай по камням. Смотри на камни."
         }, () =>
         {
             Game.hasLantern = false;
             Game.lanternQuest = 2;
             Gate.OpenAll();
+            AskPath();
         });
+    }
+
+    // Разведку тропы предлагаем в том же разговоре, где открылась калитка.
+    void AskPath()
+    {
+        if (Game.pathQuest != 0) return;
+
+        Dialogue.Ask("Садовник", "Раз уж идёшь к башне — разведай тропу? Я когда-то ставил там знаки, они заросли.", new[]
+        {
+            "Хорошо, что искать?",
+            "Пойду сразу к башне"
+        }, TakePathQuest);
     }
 
     void AfterQuest()
     {
-        if (Game.pathQuest == 0)
+        if (Game.pathQuest == 1)
         {
-            Dialogue.Ask("Садовник", "Раз уж ты идешь к башне — разведай путь?", new[]
+            string missing = MissingStep();
+            if (missing == null)
             {
-                "Дай мне дело",
-                "Пока нет"
-            }, TakePathQuest);
-        }
-        else if (Game.pathQuest == 1 && Game.sawTower && Game.pulledLever && Game.hasMarker)
-        {
-            Game.pathQuest = 2;
-            Dialogue.Say("Садовник", new[] { "Вижу, ты разведал путь. Теперь знаешь, куда идти." });
-        }
-        else if (Game.pathQuest == 1)
-        {
-            Dialogue.Say("Садовник", new[]
+                Game.pathQuest = 2;
+                Dialogue.Say("Садовник", new[] { "Вижу, ты разведал тропу. Теперь знаешь, куда идти." });
+            }
+            else
             {
-                "Дойди до зоны у башни, дёрни рычаг у калитки и возьми метку пути рядом."
-            });
+                Dialogue.Say("Садовник", new[] { missing });
+            }
+        }
+        else if (Game.pathQuest == 0)
+        {
+            AskPath();
         }
         else
         {
-            Dialogue.Say("Садовник", new[] { "Калитка открыта — зажги чаши у башни, они открывают портал." });
+            Dialogue.Say("Садовник", new[] { "Калитка открыта — зажги чаши у башни, они открывают портал. Смотри на камни у чаш." });
         }
+    }
+
+    // Одна конкретная фраза о том, чего не хватает для отчёта.
+    static string MissingStep()
+    {
+        if (!Game.pulledLever) return "Рычаг у калитки ещё не дёрнут — дёрни его на тропе.";
+        if (!Game.hasMarker) return "Каменный знак пути остался за калиткой — подними его.";
+        if (!Game.sawTower) return "До башни не дошёл. Сходи и посмотри, где она.";
+        return null;
     }
 
     void TakePathQuest(int choice)
@@ -123,14 +143,14 @@ public class Gardener : Usable
             Game.pathQuest = 1;
             Dialogue.Say("Садовник", new[]
             {
-                "Дойди до зоны у башни.",
-                "Дёрни рычаг у калитки.",
-                "И возьми метку пути рядом."
+                "Дёрни деревянный рычаг у калитки — это старый засов.",
+                "Подними каменный знак пути за калиткой.",
+                "Дойди до башни и вернись сказать, что дорогу нашёл."
             });
         }
         else
         {
-            Dialogue.Say("Садовник", new[] { "Как знаешь." });
+            Dialogue.Say("Садовник", new[] { "Как знаешь. Тогда рычаг и камень можно не трогать." });
         }
     }
 }

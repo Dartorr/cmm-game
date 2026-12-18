@@ -8,6 +8,7 @@ public class Menu : MonoBehaviour
     {
         Game.Reset();
         Time.timeScale = 1f;
+        Settings.ApplySaved();
         Cursor.lockState = CursorLockMode.None;
         Cursor.visible = true;
         Build();
@@ -25,9 +26,10 @@ public class Menu : MonoBehaviour
         MakeBackground(root);
         MakeTitle(root);
 
-        UiSprites.Button(root, "Новая игра", new Vector2(460f, 140f), new Vector2(-540f, 70f), StartGame, 30, 45f);
-        UiSprites.Button(root, "Управление", new Vector2(460f, 140f), new Vector2(-540f, -90f), Controls.Show, 30, 45f);
-        UiSprites.Button(root, "Выход", new Vector2(460f, 140f), new Vector2(-540f, -250f), Quit, 30, 45f);
+        UiSprites.Button(root, "Новая игра", new Vector2(460f, 130f), new Vector2(-540f, 120f), StartGame, 30, 45f);
+        UiSprites.Button(root, "Управление", new Vector2(460f, 130f), new Vector2(-540f, -30f), Controls.Show, 30, 45f);
+        UiSprites.Button(root, "Настройки", new Vector2(460f, 130f), new Vector2(-540f, -180f), Settings.Show, 30, 45f);
+        UiSprites.Button(root, "Выход", new Vector2(460f, 130f), new Vector2(-540f, -330f), Quit, 30, 45f);
 
         Bootstrap.EnsureEventSystem();
     }
@@ -64,7 +66,7 @@ public class Menu : MonoBehaviour
 
     void Update()
     {
-        if (Controls.IsOpen || Intro.IsOpen) return;
+        if (Controls.IsOpen || Intro.IsOpen || Settings.IsOpen) return;
 
         if (Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.Space)) StartGame();
         if (Input.GetKeyDown(KeyCode.Escape)) Quit();

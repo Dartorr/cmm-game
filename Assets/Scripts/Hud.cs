@@ -63,7 +63,7 @@ public class Hud : MonoBehaviour
         if (GetComponent<Minimap>() == null) gameObject.AddComponent<Minimap>();
 
         // короткая памятка при входе на уровень
-        Toast.Show("Shift — бег   ·   Tab — трекер   ·   J — журнал   ·   F1 — управление", 6f);
+        Toast.Show("Shift — бег   ·   Tab — трекер   ·   J — журнал   ·   F1 — управление", 2f);
     }
 
     void Update()
@@ -79,7 +79,7 @@ public class Hud : MonoBehaviour
         {
             if (journalOpen) ToggleJournal();
             else if (Controls.IsOpen) Controls.Hide();
-            else if (CoverPuzzle.IsOpen) { }
+            else if (CoverPuzzle.IsOpen || LanternPuzzle.IsOpen) { }
             else if (!Intro.IsOpen) TogglePause();
         }
     }
