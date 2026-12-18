@@ -27,7 +27,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: -1}
-  m_LocalScale: {x: 2, y: 2, z: 2}
+  m_LocalScale: {x: 3.5, y: 3.5, z: 3.5}
   m_ConstrainProportionsScale: 1
   m_Children:
   - {fileID: 637446121605347767}
@@ -182,8 +182,12 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -7511558181221131132, guid: 7b4eb667a9780ee4686a9d506a1a7064, type: 3}
       propertyPath: m_Materials.Array.size
-      value: 2
+      value: 1
       objectReference: {fileID: 0}
+    - target: {fileID: -7511558181221131132, guid: 7b4eb667a9780ee4686a9d506a1a7064, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 1fd57cc17d7dcbb4b8759cf8913155b7, type: 2}
     - target: {fileID: -7511558181221131132, guid: 7b4eb667a9780ee4686a9d506a1a7064, type: 3}
       propertyPath: 'm_Materials.Array.data[1]'
       value: 
@@ -396,8 +400,12 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -7511558181221131132, guid: 7b4eb667a9780ee4686a9d506a1a7064, type: 3}
       propertyPath: m_Materials.Array.size
-      value: 2
+      value: 1
       objectReference: {fileID: 0}
+    - target: {fileID: -7511558181221131132, guid: 7b4eb667a9780ee4686a9d506a1a7064, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 1fd57cc17d7dcbb4b8759cf8913155b7, type: 2}
     - target: {fileID: -7511558181221131132, guid: 7b4eb667a9780ee4686a9d506a1a7064, type: 3}
       propertyPath: 'm_Materials.Array.data[1]'
       value: 
